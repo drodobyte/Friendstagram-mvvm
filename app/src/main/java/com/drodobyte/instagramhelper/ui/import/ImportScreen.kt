@@ -2,20 +2,33 @@ package com.drodobyte.instagramhelper.ui.import
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CloudUpload
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.drodobyte.instagramhelper.ui.common.TopAppBar
 import com.drodobyte.instagramhelper.ui.navigation.Navigator
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.io.InputStream
 
 @Composable
 fun ImportScreen(
@@ -37,60 +50,74 @@ fun ImportScreen(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
-    ) {
-        Icon(
-            Icons.Default.CloudUpload,
-            contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "Import Instagram Data",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = "Select a JSON file exported from Instagram to analyze your followers.",
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(32.dp))
-
-        if (uiState.isLoading) {
-            CircularProgressIndicator()
-        } else {
-            Button(
-                onClick = { launcher.launch("application/json") },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Select JSON File")
-            }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Import Instagram Data") },
+                navigationIcon = {
+                    IconButton(onClick = { navigator.goBack() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {}
+            )
         }
-
-        if (uiState.successMessage != null) {
+    ) { paddingValues ->
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(paddingValues) // Apply Scaffold padding to the content
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+        ) {
+            Icon(
+                Icons.Default.CloudUpload,
+                contentDescription = null,
+                modifier = Modifier.size(64.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text =
-                    uiState.successMessage!!, // FIXME
-                color = MaterialTheme.colorScheme.primary
+                text = "Import Instagram Data",
+                style = MaterialTheme.typography.headlineMedium
             )
-            Button(onClick = { viewModel.clearSuccess() }) {
-                Text("OK")
-            }
-        }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Select a JSON file exported from Instagram to analyze your followers.",
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(32.dp))
 
-        if (uiState.errorMessage != null) {
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(text = uiState.errorMessage!!, color = MaterialTheme.colorScheme.error)
-            Button(onClick = { viewModel.clearError() }) {
-                Text("Dismiss")
+            if (uiState.isLoading) {
+                CircularProgressIndicator()
+            } else {
+                Button(
+                    onClick = { launcher.launch("application/json") },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Select JSON File")
+                }
+            }
+
+            if (uiState.successMessage != null) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = uiState.successMessage!!, // FIXME
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Button(onClick = { viewModel.clearSuccess() }) {
+                    Text("OK")
+                }
+            }
+
+            if (uiState.errorMessage != null) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(text = uiState.errorMessage!!, color = MaterialTheme.colorScheme.error)
+                Button(onClick = { viewModel.clearError() }) {
+                    Text("Dismiss")
+                }
             }
         }
     }

@@ -12,12 +12,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.drodobyte.instagramhelper.domain.model.InstagramUser
+import com.drodobyte.instagramhelper.ui.common.TopAppBar
 import com.drodobyte.instagramhelper.ui.navigation.ListKey
 import com.drodobyte.instagramhelper.ui.navigation.ListType
 import com.drodobyte.instagramhelper.ui.navigation.Navigator
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListScreen(
     key: ListKey,
@@ -66,18 +65,4 @@ fun ListScreen(
             }
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun TopAppBar(
-    title: @Composable () -> Unit,
-    navigationIcon: @Composable (() -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {}
-) {
-    androidx.compose.material3.TopAppBar(
-        title = title,
-        navigationIcon = navigationIcon!!,
-        actions = actions
-    )
 }
