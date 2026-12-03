@@ -60,22 +60,26 @@ class NavigationState(
 class Navigator(val state: NavigationState) {
 
     fun navigate(route: NavKey) {
-        if (route in state.backStacks.keys) {
-            state.topLevelRoute = route
-        } else {
+        // Only push route if it's not the current top-level route and not already in this stack.
+        if (state.topLevelRoute != route && !state.backStacks[state.topLevelRoute]!!.contains(route)) {
             state.backStacks[state.topLevelRoute]?.add(route)
+        } else if (state.topLevelRoute == route) {
+             // Optionally, handle re-entry logic here if needed
         }
     }
 
     fun goBack() {
-        val currentStack = state.backStacks[state.topLevelRoute]
-            ?: error("Stack for ${state.topLevelRoute} not found")
-        val currentRoute = currentStack.last()
+        val currentStack = state.backStacks[state.topLevelRoute] ?: return
+        val poppedRoute = currentStack.removeLastOrNull()
 
-        if (currentRoute == state.topLevelRoute) {
+        if (poppedRoute == null) return // Nothing to pop
+
+        // If the stack is now empty, we must transition back to the start route
+        if (currentStack.isEmpty()) {
             state.topLevelRoute = state.startRoute
-        } else {
-            currentStack.removeLastOrNull()
+        } else if (poppedRoute == state.topLevelRoute) {
+            // Edge case: If we popped the top level itself, reset.
+            state.topLevelRoute = state.startRoute
         }
     }
 }
