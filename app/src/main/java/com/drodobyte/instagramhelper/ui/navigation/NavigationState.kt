@@ -45,12 +45,8 @@ class NavigationState(
     topLevelRoute: MutableState<NavKey>,
     val backStacks: Map<NavKey, NavBackStack<NavKey>>
 ) {
-    fun  toEntries(entryProvider: @Composable (Any) -> Unit): List<NavEntry<Any>> {
-        return backStacks[startRoute]
-            ?.map {
-                NavEntry(key = it, content = entryProvider)
-            }!!
-    }
+    fun toEntries(entryProvider: @Composable (Any) -> Unit) =
+        backStacks[topLevelRoute]!!.map { NavEntry(key = it, content = entryProvider) }
 
     var topLevelRoute: NavKey by topLevelRoute
     val stacksInUse: List<NavKey>
@@ -62,6 +58,7 @@ class NavigationState(
 }
 
 class Navigator(val state: NavigationState) {
+
     fun navigate(route: NavKey) {
         if (route in state.backStacks.keys) {
             state.topLevelRoute = route
