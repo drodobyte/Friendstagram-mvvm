@@ -29,6 +29,7 @@ fun ImportScreen(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
         uri?.let {
+            viewModel.importFile(uri.toString())
             // In a real app, we would open an input stream from the URI
             // and pass it to the viewModel.
             // For this demo, we just pass a dummy string.
