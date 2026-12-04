@@ -13,19 +13,33 @@ class InstagramDataParser {
      */
     fun parseUsers(inputStream: InputStream, key: String): List<InstagramUser> {
         val jsonString = inputStream.bufferedReader().use { it.readText() }
-        val jsonObject = JSONObject(jsonString)
+        return try {
+            val firstChar = jsonString.trim().firstOrNull()
+            if (firstChar == '[') {
+                parseJSONArray(org.json.JSONArray(jsonString))
+            } else {
+                val jsonObject = org.json.JSONObject(jsonString)
+                val relationshipsArray = jsonObject.optJSONArray(key)
+                if (relationshipsArray != null) {
+                    parseJSONArray(relationshipsArray)
+                } else {
+                    emptyList()
+                }
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun parseJSONArray(array: org.json.JSONArray): List<InstagramUser> {
         val users = mutableListOf<InstagramUser>()
-
-        val relationshipsArray = jsonObject.optJSONArray(key) ?: return emptyList()
-
-        for (i in 0 until relationshipsArray.length()) {
-            val item = relationshipsArray.getJSONObject(i)
+        for (i in 0 until array.length()) {
+            val item = array.getJSONObject(i)
             val stringListData = item.optJSONArray("string_list_data") ?: continue
             for (j in 0 until stringListData.length()) {
                 val data = stringListData.getJSONObject(j)
                 val value = data.optString("value")
                 if (value.isNotEmpty()) {
-                    // Using username as userId if userId is not available
                     users.add(InstagramUser(username = value, userId = value))
                 }
             }
