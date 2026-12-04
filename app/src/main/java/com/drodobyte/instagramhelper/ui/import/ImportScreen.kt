@@ -23,31 +23,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.drodobyte.instagramhelper.ui.common.TopAppBar
 import com.drodobyte.instagramhelper.ui.navigation.Navigator
 
 @Composable
 fun ImportScreen(
     modifier: Modifier = Modifier,
-    navigator: Navigator
+    navigator: Navigator,
+    viewModel: ImportViewModel
 ) {
-    val viewModel: ImportViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsState()
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
-        uri?.let {
-            viewModel.importFile(uri.toString())
-            // In a real app, we would open an input stream from the URI
-            // and pass it to the viewModel.
-            // For this demo, we just pass a dummy string.
-            // viewModel.importFile(uri.toString())
-        }
+        uri?.let { viewModel.importFile(it) }
     }
 
     Scaffold(
@@ -69,7 +63,7 @@ fun ImportScreen(
                 .padding(paddingValues) // Apply Scaffold padding to the content
                 .padding(24.dp),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
                 Icons.Default.CloudUpload,
@@ -104,7 +98,7 @@ fun ImportScreen(
             if (uiState.successMessage != null) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = uiState.successMessage!!, // FIXME
+                    text = uiState.successMessage!!,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Button(onClick = { viewModel.clearSuccess() }) {

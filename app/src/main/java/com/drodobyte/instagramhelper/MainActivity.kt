@@ -10,28 +10,46 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.ui.NavDisplay
+import androidx.room.Room
+import com.drodobyte.instagramhelper.data.local.AppDatabase
+import com.drodobyte.instagramhelper.data.parser.InstagramDataParser
+import com.drodobyte.instagramhelper.data.repository.SnapshotRepositoryImpl
+import com.drodobyte.instagramhelper.domain.usecase.CreateSnapshotUseCase
 import com.drodobyte.instagramhelper.ui.dashboard.DashboardScreen
 import com.drodobyte.instagramhelper.ui.import.ImportScreen
+import com.drodobyte.instagramhelper.ui.import.ImportViewModel
 import com.drodobyte.instagramhelper.ui.list.ListScreen
 import com.drodobyte.instagramhelper.ui.navigation.DashboardKey
 import com.drodobyte.instagramhelper.ui.navigation.ImportKey
 import com.drodobyte.instagramhelper.ui.navigation.ListKey
 import com.drodobyte.instagramhelper.ui.navigation.ListType
 import com.drodobyte.instagramhelper.ui.navigation.Navigator
-import androidx.navigation3.ui.NavDisplay
 import com.drodobyte.instagramhelper.ui.navigation.rememberNavigationState
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val builder = Room.databaseBuilder(this, AppDatabase::class.java, "followers").build()
         setContent {
             MaterialTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    InstagramApp()
+                    val viewModel = viewModel {
+                        ImportViewModel(
+                            CreateSnapshotUseCase(
+                                repository = SnapshotRepositoryImpl(builder.snapshotDao()),
+                                parser = InstagramDataParser(),
+                                context = this@MainActivity
+                            )
+                        )
+                    }
+
+                    InstagramApp(viewModel)
                 }
             }
         }
@@ -39,7 +57,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun InstagramApp() {
+fun InstagramApp(viewModel: ImportViewModel) {
     val startRoute = DashboardKey
     val topLevelRoutes = setOf(DashboardKey, ImportKey)
 
@@ -49,7 +67,7 @@ fun InstagramApp() {
     )
     val navigator = remember { Navigator(navigationState) }
 
-    val entryProvider =  @Composable { key: Any ->
+    val entryProvider = @Composable { key: Any ->
         when (key) {
             is DashboardKey -> {
                 DashboardScreen(
@@ -58,7 +76,8 @@ fun InstagramApp() {
                     onNonMutualClick = { navigator.navigate(ListKey(ListType.NON_MUTUAL)) }
                 )
             }
-            is ImportKey -> ImportScreen(navigator = navigator)
+
+            is ImportKey -> ImportScreen(navigator = navigator, viewModel = viewModel)
             is ListKey -> ListScreen(key = key, navigator = navigator)
             else -> DashboardScreen(
                 onImportClick = { navigator.navigate(ImportKey) },

@@ -1,38 +1,33 @@
 package com.drodobyte.instagramhelper.domain.usecase
 
+import android.content.Context
+import android.net.Uri
 import com.drodobyte.instagramhelper.data.local.entities.Snapshot
 import com.drodobyte.instagramhelper.data.local.entities.SnapshotUser
-import com.drodobyte.instagramhelper.data.repository.SnapshotRepository
 import com.drodobyte.instagramhelper.data.parser.InstagramDataParser
-import com.drodobyte.instagramhelper.domain.model.InstagramUser
+import com.drodobyte.instagramhelper.data.repository.SnapshotRepository
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
-import java.io.InputStream
 
 class CreateSnapshotUseCase(
     private val repository: SnapshotRepository,
-    private val parser: InstagramDataParser
+    private val parser: InstagramDataParser,
+    private val context: Context
 ) {
     /**
      * Parses Instagram JSON data and saves it as a new snapshot.
      *
-     * @param inputStream The input stream of the Instagram export JSON.
-     * @param key The JSON key containing the user list (e.g., "relationships_followers").
-     * @param fileName The name of the source file for metadata.
+     * @param uri The Uri of the Instagram export JSON.
      * @return A Result containing Unit on success, or an exception on failure.
      */
-    suspend fun execute(
-        inputStream: InputStream,
-        key: String,
-        fileName: String
-    ): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend operator fun invoke(uri: Uri) = withContext(Dispatchers.IO) {
         try {
-            val users = parser.parseUsers(inputStream, key)
+            val inputStream = context.contentResolver.openInputStream(uri)!!
+            val users = parser.parseUsers(inputStream, "relationships_followers")
             val timestamp = System.currentTimeMillis()
             val snapshot = Snapshot(
                 timestamp = timestamp,
-                import_source_file_name = fileName
+                import_source_file_name = uri.path!!
             )
 
             // Note: In a real implementation, we'd need to ensure the snapshot_id

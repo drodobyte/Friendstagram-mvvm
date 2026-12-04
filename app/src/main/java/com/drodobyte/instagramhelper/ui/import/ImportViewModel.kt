@@ -1,8 +1,9 @@
 package com.drodobyte.instagramhelper.ui.import
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.delay
+import com.drodobyte.instagramhelper.domain.usecase.CreateSnapshotUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,19 +15,22 @@ data class ImportUiState(
     val successMessage: String? = null
 )
 
-class ImportViewModel : ViewModel() {
+class ImportViewModel(
+    private val createSnapshotUseCase: CreateSnapshotUseCase
+) : ViewModel() {
     private val _uiState = MutableStateFlow(ImportUiState())
     val uiState: StateFlow<ImportUiState> = _uiState.asStateFlow()
 
-    fun importFile(content: String) {
+    fun importFile(uri: Uri) {
         viewModelScope.launch {
             _uiState.value = ImportUiState(isLoading = true)
 
-            // Simulate parsing/saving
-            delay(2000)
-
-            // For demo purposes, we'll pretend it succeeded
-            _uiState.value = ImportUiState(successMessage = "Data imported successfully!")
+            createSnapshotUseCase(uri).fold(
+                onSuccess = { ImportUiState(successMessage = "Data imported successfully!") },
+                onFailure = { ImportUiState(errorMessage = it.message ?: "error occurred") }
+            ).also { state ->
+                _uiState.value = state
+            }
         }
     }
 
