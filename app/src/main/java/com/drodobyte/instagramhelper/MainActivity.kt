@@ -29,6 +29,7 @@ import com.drodobyte.instagramhelper.ui.navigation.ListType
 import com.drodobyte.instagramhelper.ui.navigation.Navigator
 import com.drodobyte.instagramhelper.ui.navigation.TimelineKey
 import com.drodobyte.instagramhelper.ui.navigation.rememberNavigationState
+import com.drodobyte.instagramhelper.ui.theme.InstagramHelperTheme
 import com.drodobyte.instagramhelper.util.Fixture
 
 class MainActivity : ComponentActivity() {
@@ -37,7 +38,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val builder = Room.databaseBuilder(this, AppDatabase::class.java, "followers").build()
         setContent {
-            MaterialTheme {
+            InstagramHelperTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
