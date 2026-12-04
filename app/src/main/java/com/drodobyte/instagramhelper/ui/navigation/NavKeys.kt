@@ -17,3 +17,6 @@ object ImportKey : NavKey
 
 @Serializable
 data class ListKey(val type: ListType) : NavKey
+
+@Serializable
+object TimelineKey : NavKey
