@@ -30,12 +30,9 @@ class CreateSnapshotUseCase(
                 import_source_file_name = uri.path!!
             )
 
-            // Note: In a real implementation, we'd need to ensure the snapshot_id
-            // is correctly assigned to SnapshotUser. For now, we follow the
-            // existing repository contract.
             val snapshotUsers = users.map {
                 SnapshotUser(
-                    snapshot_id = 0, // This will be updated by the repository implementation or Room
+                    snapshot_id = snapshot.id,
                     user_handle = it.username,
                     user_id = it.userId
                 )
