@@ -55,7 +55,7 @@ fun ListScreen(
                 ) {
                     items(uiState.users) { user ->
                         ListItem(
-                            headlineContent = { Text(user.username) },
+                            headlineContent = { Text(user.name) },
                             leadingContent = {
                                 Icon(Icons.Default.AccountCircle, contentDescription = null, modifier = Modifier.size(40.dp))
                             }

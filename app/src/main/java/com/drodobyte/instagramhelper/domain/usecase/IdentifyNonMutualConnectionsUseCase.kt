@@ -1,6 +1,6 @@
 package com.drodobyte.instagramhelper.domain.usecase
 
-import com.drodobyte.instagramhelper.domain.model.InstagramUser
+import com.drodobyte.instagramhelper.domain.model.User
 
 class IdentifyNonMutualConnectionsUseCase {
     /**
@@ -8,13 +8,13 @@ class IdentifyNonMutualConnectionsUseCase {
      *
      * @param following The list of users the current user is following.
      * @param followers The list of users following the current user.
-     * @return A list of [InstagramUser] who are not mutual connections.
+     * @return A list of [User] who are not mutual connections.
      */
     fun execute(
-        following: List<InstagramUser>,
-        followers: List<InstagramUser>
-    ): List<InstagramUser> {
-        val followerUsernames = followers.map { it.username }.toSet()
-        return following.filter { it.username !in followerUsernames }
+        following: List<User>,
+        followers: List<User>
+    ): List<User> {
+        val followerUsernames = followers.map { it.name }.toSet()
+        return following.filter { it.name !in followerUsernames }
     }
 }

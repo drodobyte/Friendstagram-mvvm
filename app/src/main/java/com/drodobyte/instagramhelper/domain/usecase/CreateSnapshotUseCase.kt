@@ -33,8 +33,8 @@ class CreateSnapshotUseCase(
             val snapshotUsers = users.map {
                 SnapshotUser(
                     snapshot_id = snapshot.id,
-                    user_handle = it.username,
-                    user_id = it.userId
+                    user_handle = it.name,
+                    user_id = it.id
                 )
             }
 

@@ -1,6 +1,6 @@
 package com.drodobyte.instagramhelper.domain.usecase
 
-import com.drodobyte.instagramhelper.domain.model.InstagramUser
+import com.drodobyte.instagramhelper.domain.model.User
 
 class IdentifyUnfollowersUseCase {
     /**
@@ -8,13 +8,13 @@ class IdentifyUnfollowersUseCase {
      *
      * @param previousFollowers The list of followers from the previous snapshot.
      * @param currentFollowers The list of followers from the current snapshot.
-     * @return A list of [InstagramUser] who have unfollowed.
+     * @return A list of [User] who have unfollowed.
      */
     fun execute(
-        previousFollowers: List<InstagramUser>,
-        currentFollowers: List<InstagramUser>
-    ): List<InstagramUser> {
-        val currentUsernames = currentFollowers.map { it.username }.toSet()
-        return previousFollowers.filter { it.username !in currentUsernames }
+        previousFollowers: List<User>,
+        currentFollowers: List<User>
+    ): List<User> {
+        val currentUsernames = currentFollowers.map { it.name }.toSet()
+        return previousFollowers.filter { it.name !in currentUsernames }
     }
 }

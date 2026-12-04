@@ -1,7 +1,6 @@
 package com.drodobyte.instagramhelper.data.parser
 
-import com.drodobyte.instagramhelper.domain.model.InstagramUser
-import org.json.JSONObject
+import com.drodobyte.instagramhelper.domain.model.User
 import java.io.InputStream
 
 class InstagramDataParser {
@@ -9,9 +8,9 @@ class InstagramDataParser {
      * Parses Instagram export JSON data for a given key (e.g., "relationships_followers" or "relationships_following").
      * @param inputStream The input stream of the JSON file.
      * @param key The key in the JSON object that contains the user list.
-     * @return A list of [InstagramUser] extracted from the JSON.
+     * @return A list of [User] extracted from the JSON.
      */
-    fun parseUsers(inputStream: InputStream, key: String): List<InstagramUser> {
+    fun parseUsers(inputStream: InputStream, key: String): List<User> {
         val jsonString = inputStream.bufferedReader().use { it.readText() }
         return try {
             val firstChar = jsonString.trim().firstOrNull()
@@ -31,8 +30,8 @@ class InstagramDataParser {
         }
     }
 
-    private fun parseJSONArray(array: org.json.JSONArray): List<InstagramUser> {
-        val users = mutableListOf<InstagramUser>()
+    private fun parseJSONArray(array: org.json.JSONArray): List<User> {
+        val users = mutableListOf<User>()
         for (i in 0 until array.length()) {
             val item = array.getJSONObject(i)
             val stringListData = item.optJSONArray("string_list_data") ?: continue
@@ -40,7 +39,7 @@ class InstagramDataParser {
                 val data = stringListData.getJSONObject(j)
                 val value = data.optString("value")
                 if (value.isNotEmpty()) {
-                    users.add(InstagramUser(username = value, userId = value))
+                    users.add(User(name = value, id = value))
                 }
             }
         }
