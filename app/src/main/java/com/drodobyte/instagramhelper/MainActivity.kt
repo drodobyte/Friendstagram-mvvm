@@ -36,7 +36,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val builder = Room.databaseBuilder(this, AppDatabase::class.java, "followers").build()
+
+        val db = Room.databaseBuilder(this, AppDatabase::class.java, "followers").build()
+
         setContent {
             InstagramHelperTheme {
                 Surface(
@@ -46,7 +48,7 @@ class MainActivity : ComponentActivity() {
                     val viewModel = viewModel {
                         ImportViewModel(
                             CreateSnapshotUseCase(
-                                repository = SnapshotRepositoryImpl(builder.snapshotDao()),
+                                repository = SnapshotRepositoryImpl(db.snapshotDao()),
                                 parser = InstagramDataParser(),
                                 context = this@MainActivity
                             )
