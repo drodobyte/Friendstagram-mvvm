@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Instagram Helper"
+rootProject.name = "Friendstagram"
 include(":app")

@@ -1,0 +1,47 @@
+package com.drodobyte.friendstagram.domain.usecase
+
+import android.content.Context
+import android.net.Uri
+import com.drodobyte.friendstagram.data.local.entities.Snapshot
+import com.drodobyte.friendstagram.data.local.entities.SnapshotUser
+import com.drodobyte.friendstagram.data.parser.InstagramDataParser
+import com.drodobyte.friendstagram.data.repository.SnapshotRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+class CreateSnapshotUseCase(
+    private val repository: SnapshotRepository,
+    private val parser: InstagramDataParser,
+    private val context: Context
+) {
+    /**
+     * Parses Instagram JSON data and saves it as a new snapshot.
+     *
+     * @param uri The Uri of the Instagram export JSON.
+     * @return A Result containing Unit on success, or an exception on failure.
+     */
+    suspend operator fun invoke(uri: Uri) = withContext(Dispatchers.IO) {
+        try {
+            val inputStream = context.contentResolver.openInputStream(uri)!!
+            val users = parser.parseUsers(inputStream, "relationships_followers")
+            val timestamp = System.currentTimeMillis()
+            val snapshot = Snapshot(
+                timestamp = timestamp,
+                import_source_file_name = uri.path!!
+            )
+
+            val snapshotUsers = users.map {
+                SnapshotUser(
+                    snapshot_id = snapshot.id,
+                    user_handle = it.name,
+                    user_id = it.id
+                )
+            }
+
+            repository.saveSnapshot(snapshot, snapshotUsers)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+}

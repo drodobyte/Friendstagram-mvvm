@@ -6,13 +6,13 @@ plugins {
 }
 
 android {
-    namespace = "com.drodobyte.instagramhelper"
+    namespace = "com.drodobyte.friendstagram"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.drodobyte.instagramhelper"
+        applicationId = "com.drodobyte.friendstagram"
         minSdk = 37
         targetSdk = 37
         versionCode = 1
