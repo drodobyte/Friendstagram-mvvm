@@ -7,8 +7,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.drodobyte.friendstagram.R
 import com.drodobyte.friendstagram.domain.model.Instagram
 import java.text.SimpleDateFormat
 import java.util.*
@@ -47,7 +49,7 @@ fun TimelineContent(
 
         // Indicator / Progress
         Text(
-            text = "Snapshot ${pagerState.currentPage + 1} of ${snapshots.size}",
+            text = stringResource(R.string.snapshot_of, pagerState.currentPage + 1, snapshots.size),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(vertical = 16.dp)
         )
@@ -82,10 +84,10 @@ private fun SnapshotCard(
                 Text(
                     text = timestamp,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight. Bold
                 )
                 Text(
-                    text = "User: ${user.name}",
+                    text = "User:  ${ user. name}",
                     style = MaterialTheme.typography.bodyLarge
                 )
             }
@@ -94,8 +96,8 @@ private fun SnapshotCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceAround
             ) {
-                StatItem(label = "Followers", count = user.followers.size)
-                StatItem(label = "Following", count = user.following.size)
+                StatItem(label = stringResource(R.string.followers), count = user.followers.size)
+                StatItem(label = stringResource(R.string.following), count = user.following.size)
             }
         }
     }

@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 data class DashboardUiState(
-    val lastImportDate: String = "Never",
-    val unfollowersCount: Int = 0
+    val lastImport: String = "Never",
+    val unfollowers: Int = 0
 )
 
 class DashboardViewModel(
@@ -25,8 +25,8 @@ class DashboardViewModel(
         // For now, let's mock it
         viewModelScope.launch {
             _uiState.value = DashboardUiState(
-                lastImportDate = "2023-10-27",
-                unfollowersCount = 12
+                lastImport = "2023-10-27",
+                unfollowers = 12
             )
         }
     }

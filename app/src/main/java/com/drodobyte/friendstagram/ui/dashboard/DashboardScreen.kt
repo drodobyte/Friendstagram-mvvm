@@ -12,10 +12,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.drodobyte.friendstagram.domain.model.Instagram
 import com.drodobyte.friendstagram.domain.usecase.CreateSnapshotUseCase
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.drodobyte.friendstagram.R
 
 @Composable
 fun DashboardScreen(
@@ -36,18 +38,18 @@ fun DashboardScreen(
     )
     val uiState by viewModel.uiState.collectAsState()
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        uri?.let {
-            viewModel.importJsonFile(it) { result ->
-                result.onSuccess {
-                    snackbarMessage = "Snapshot imported successfully!"
-                }
-                result.onFailure { error ->
-                    snackbarMessage = "Error importing snapshot: ${error.localizedMessage}"
+    val successMessage = stringResource(R.string.imported_successfully)
+    val errorMessage = stringResource(R.string.error_importing)
+
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+            uri?.let {
+                viewModel.importJsonFile(it) { result ->
+                    result.onSuccess { snackbarMessage = successMessage }
+                    result.onFailure { snackbarMessage = errorMessage }
                 }
             }
         }
-    }
 
     LaunchedEffect(Unit) {
         viewModel.loadSummary()
@@ -100,12 +102,12 @@ fun DashboardScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.DateRange, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "Last import: ${uiState.lastImportDate}")
+                        Text(text = stringResource(R.string.last_import, uiState.lastImport))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "Unfollowers found: ${uiState.unfollowersCount}")
+                        Text(text = stringResource(R.string.unfollowers_found, uiState.unfollowers))
                     }
                 }
             }

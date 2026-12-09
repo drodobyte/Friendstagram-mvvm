@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">Friendstagram</string>
+    <string name="snapshot_of">Snapshot %1$d of %2$d</string>
+    <string name="followers">Followers</string>
+    <string name="following">Following</string>
+    <string name="error_importing">Error importing</string>
+    <string name="imported_successfully">Imported successfully!</string>
+    <string name="last_import">Last import: %1$s</string>
+    <string name="unfollowers_found">Unfollowers found: %1$d</string>
 </resources>
