@@ -3,8 +3,6 @@ package com.drodobyte.friendstagram.ui.dashboard
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -12,63 +10,47 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drodobyte.friendstagram.domain.model.Instagram
-import com.drodobyte.friendstagram.ui.common.TopAppBar
 import java.text.SimpleDateFormat
 import java.util.*
 
 @Composable
-fun TimelineScreen(
+fun TimelineContent(
     modifier: Modifier = Modifier,
-    onBackClick: () -> Unit,
     instagram: Instagram
 ) {
     val snapshots = instagram.timeline.snapshots
     val pagerState = rememberPagerState(pageCount = { snapshots.size })
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Timeline") },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Visual Content Area
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            contentAlignment = Alignment.Center
         ) {
-            // Visual Content Area
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize(),
-                    pageSpacing = 32.dp
-                ) { page ->
-                    val snapshot = snapshots[page]
-                    SnapshotCard(snapshot, dateFormat)
-                }
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                pageSpacing = 32.dp
+            ) { page ->
+                val snapshot = snapshots[page]
+                SnapshotCard(snapshot, dateFormat)
             }
-
-            // Indicator / Progress
-            Text(
-                text = "Snapshot ${pagerState.currentPage + 1} of ${snapshots.size}",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(vertical = 16.dp)
-            )
         }
+
+        // Indicator / Progress
+        Text(
+            text = "Snapshot ${pagerState.currentPage + 1} of ${snapshots.size}",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(vertical = 16.dp)
+        )
     }
 }
 

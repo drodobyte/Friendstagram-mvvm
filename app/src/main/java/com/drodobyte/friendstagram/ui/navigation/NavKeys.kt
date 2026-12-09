@@ -13,9 +13,6 @@ enum class ListType {
 object DashboardKey : NavKey
 
 @Serializable
-object ImportKey : NavKey
-
-@Serializable
 data class ListKey(val type: ListType) : NavKey
 
 @Serializable
