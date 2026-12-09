@@ -1,7 +1,9 @@
 package com.drodobyte.friendstagram.ui.dashboard
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.drodobyte.friendstagram.domain.usecase.CreateSnapshotUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,7 +14,9 @@ data class DashboardUiState(
     val unfollowersCount: Int = 0
 )
 
-class DashboardViewModel : ViewModel() {
+class DashboardViewModel(
+    private val createSnapshotUseCase: CreateSnapshotUseCase
+) : ViewModel() {
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
@@ -24,6 +28,13 @@ class DashboardViewModel : ViewModel() {
                 lastImportDate = "2023-10-27",
                 unfollowersCount = 12
             )
+        }
+    }
+
+    fun importJsonFile(uri: Uri, onResult: (Result<Unit>) -> Unit) {
+        viewModelScope.launch {
+            val result = createSnapshotUseCase(uri)
+            onResult(result)
         }
     }
 }
