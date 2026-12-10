@@ -39,24 +39,22 @@ fun TimelineContent(
                 modifier = Modifier.fillMaxSize(),
                 pageSpacing = 32.dp
             ) { page ->
-                val snapshot = snapshots[page]
-                SnapshotCard(snapshot)
+                SnapshotCard(
+                    snapshot = snapshots[page],
+                    index = pagerState.currentPage + 1,
+                    total = snapshots.size
+                )
             }
         }
-
-        if (snapshots.isNotEmpty())
-            Text(
-                text = stringResource(
-                    R.string.snapshot_of, pagerState.currentPage + 1, snapshots.size
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(vertical = 16.dp)
-            )
     }
 }
 
 @Composable
-private fun SnapshotCard(snapshot: Snapshot) {
+private fun SnapshotCard(
+    snapshot: Snapshot,
+    index: Int,
+    total: Int
+) {
     val user = snapshot.user
 
     Card(
@@ -65,31 +63,47 @@ private fun SnapshotCard(snapshot: Snapshot) {
             .height(400.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = snapshot.timestamp.dateShort,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = snapshot.timestamp.dateShort,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceAround
+                ) {
+                    StatItem(
+                        label = stringResource(R.string.followers),
+                        count = user.followers.size
+                    )
+                    StatItem(
+                        label = stringResource(R.string.following),
+                        count = user.following.size
+                    )
+                }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceAround
-            ) {
-                StatItem(label = stringResource(R.string.followers), count = user.followers.size)
-                StatItem(label = stringResource(R.string.following), count = user.following.size)
-            }
+            Text(
+                text = if (total == 1) "" else "$index/$total",
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
+            )
         }
     }
 }
