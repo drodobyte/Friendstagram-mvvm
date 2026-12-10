@@ -8,4 +8,5 @@
     <string name="unfollowers_found">Unfollowers found: %1$d</string>
     <string name="followers_found">Followers found: %1$d</string>
     <string name="two_files_only">Choose 2 files</string>
+    <string name="dashboard">Dashboard</string>
 </resources>

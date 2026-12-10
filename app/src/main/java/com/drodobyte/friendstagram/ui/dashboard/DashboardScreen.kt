@@ -84,7 +84,7 @@ fun DashboardScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Dashboard",
+                text = stringResource(R.string.dashboard),
                 style = MaterialTheme.typography.headlineLarge
             )
 
