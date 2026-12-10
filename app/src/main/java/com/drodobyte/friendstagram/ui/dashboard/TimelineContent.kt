@@ -18,9 +18,9 @@ import java.util.*
 @Composable
 fun TimelineContent(
     modifier: Modifier = Modifier,
-    instagram: Instagram
+    instagram: Instagram?
 ) {
-    val snapshots = instagram.timeline.snapshots
+    val snapshots = instagram?.timeline?.snapshots ?: emptyList()
     val pagerState = rememberPagerState(pageCount = { snapshots.size })
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
 

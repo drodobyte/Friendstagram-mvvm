@@ -9,8 +9,9 @@ class InstagramRepositoryImpl(
     private val dao: InstagramDao
 ) : InstagramRepository {
 
-    override fun get() =
-        dao.get().map { it.instagram }
+    override suspend fun get() =
+        dao.get()?.instagram ?: Instagram.NewUser.also { replace(it) }
+
 
     override suspend fun replace(instagram: Instagram) =
         dao.replace(InstagramEntity(instagram = instagram))

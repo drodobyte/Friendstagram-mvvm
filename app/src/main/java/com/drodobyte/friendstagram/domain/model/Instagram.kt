@@ -9,10 +9,11 @@ data class Instagram(val timeline: Timeline) {
     val latest get() = timeline.snapshots.maxBy { it.timestamp }
 
     data class User(
-        override val id: Id,
-        override val name: String,
-        val followers: Followers,
-        val following: Following
+        override val id: Id = "",
+        override val name: String = "",
+        val url: String = "",
+        val followers: Followers = emptyList(),
+        val following: Following = emptyList()
     ) : BaseUser(id, name) {
 
         typealias Following = List<BaseUser>
@@ -23,5 +24,9 @@ data class Instagram(val timeline: Timeline) {
             data class Snapshot(val timestamp: Long, val user: User)
             typealias Snapshots = List<Snapshot>
         }
+    }
+
+    companion object {
+        val NewUser = Instagram(Timeline(emptyList()))
     }
 }

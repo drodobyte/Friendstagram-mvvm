@@ -22,6 +22,7 @@ object Fixture {
     private fun user(followers: Int, followings: Int) = User(
         id = "cani",
         name = "cani",
+        url = "cani url",
         followers = List(followers) { BaseUser("f$it", "Follower $it") },
         following = List(followings) { BaseUser("l$it", "Following $it") }
     )

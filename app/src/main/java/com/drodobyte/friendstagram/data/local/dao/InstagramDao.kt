@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 interface InstagramDao {
 
     @Query("SELECT * FROM instagram LIMIT 1")
-    fun get(): Flow<InstagramEntity>
+    suspend fun get(): InstagramEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun replace(instagram: InstagramEntity)

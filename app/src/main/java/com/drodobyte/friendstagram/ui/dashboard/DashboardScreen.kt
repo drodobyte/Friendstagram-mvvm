@@ -12,42 +12,43 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.drodobyte.friendstagram.domain.model.Instagram
-import com.drodobyte.friendstagram.domain.usecase.CreateSnapshotUseCase
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.drodobyte.friendstagram.R
 
 @Composable
 fun DashboardScreen(
     modifier: Modifier = Modifier,
-    instagram: Instagram,
-    createSnapshotUseCase: CreateSnapshotUseCase
+    viewModel: DashboardViewModel
 ) {
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     var snackbarMessage by remember { mutableStateOf<String?>(null) }
 
-    val viewModel: DashboardViewModel = viewModel(
-        factory = object : androidx.lifecycle.ViewModelProvider.Factory {
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                @Suppress("UNCHECKED_CAST")
-                return DashboardViewModel(createSnapshotUseCase) as T
-            }
-        }
-    )
     val uiState by viewModel.uiState.collectAsState()
 
     val successMessage = stringResource(R.string.imported_successfully)
     val errorMessage = stringResource(R.string.error_importing)
+    val twoFilesOnly = stringResource(R.string.two_files_only)
 
     val launcher =
-        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-            uri?.let {
-                viewModel.importJsonFile(it) { result ->
-                    result.onSuccess { snackbarMessage = successMessage }
-                    result.onFailure { snackbarMessage = errorMessage }
+        rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris: List<Uri> ->
+            if (uris.size == 2) {
+                context.contentResolver.openInputStream(uris[0]).use { stream1 ->
+                    stream1?.let {
+                        context.contentResolver.openInputStream(uris[1]).use { stream2 ->
+                            stream2?.let {
+                                viewModel.importJsonFiles(stream1, stream2) {
+                                    it.onSuccess { snackbarMessage = successMessage }
+                                    it.onFailure { snackbarMessage = errorMessage }
+                                }
+                            }
+                        }
+                    }
                 }
+            } else {
+                snackbarMessage = twoFilesOnly
             }
         }
 
@@ -102,19 +103,29 @@ fun DashboardScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.DateRange, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = stringResource(R.string.last_import, uiState.lastImport))
+                        Text(
+                            text = stringResource(
+                                R.string.last_import,
+                                uiState.lastImport
+                            )
+                        )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = stringResource(R.string.unfollowers_found, uiState.unfollowers))
+                        Text(
+                            text = stringResource(
+                                R.string.unfollowers_found,
+                                uiState.unfollowers
+                            )
+                        )
                     }
                 }
             }
 
             // Timeline Section (Main Screen)
             TimelineContent(
-                instagram = instagram,
+                instagram = uiState.instagram,
                 modifier = Modifier.weight(1f)
             )
         }
