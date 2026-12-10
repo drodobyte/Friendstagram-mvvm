@@ -2,7 +2,7 @@ package com.drodobyte.friendstagram.domain.usecase
 
 import com.drodobyte.friendstagram.domain.model.User
 
-class IdentifyUnfollowersUseCase {
+class NewFollowersUseCase {
     /**
      * Identifies users who were in the previous snapshot but are not in the current one.
      *
@@ -10,7 +10,7 @@ class IdentifyUnfollowersUseCase {
      * @param currentFollowers The list of followers from the current snapshot.
      * @return A list of [User] who have unfollowed.
      */
-    fun execute(
+    operator fun invoke(
         previousFollowers: List<User>,
         currentFollowers: List<User>
     ): List<User> {

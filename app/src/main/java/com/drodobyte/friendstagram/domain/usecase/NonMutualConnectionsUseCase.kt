@@ -2,7 +2,7 @@ package com.drodobyte.friendstagram.domain.usecase
 
 import com.drodobyte.friendstagram.domain.model.User
 
-class IdentifyNonMutualConnectionsUseCase {
+class NonMutualConnectionsUseCase {
     /**
      * Identifies users in the 'following' list who are not present in the 'followers' list.
      *
@@ -10,7 +10,7 @@ class IdentifyNonMutualConnectionsUseCase {
      * @param followers The list of users following the current user.
      * @return A list of [User] who are not mutual connections.
      */
-    fun execute(
+    operator fun invoke(
         following: List<User>,
         followers: List<User>
     ): List<User> {
