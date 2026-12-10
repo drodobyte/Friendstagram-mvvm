@@ -30,7 +30,6 @@ fun TimelineContent(
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Visual Content Area
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -47,12 +46,14 @@ fun TimelineContent(
             }
         }
 
-        // Indicator / Progress
-        Text(
-            text = stringResource(R.string.snapshot_of, pagerState.currentPage + 1, snapshots.size),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(vertical = 16.dp)
-        )
+        if (snapshots.isNotEmpty())
+            Text(
+                text = stringResource(
+                    R.string.snapshot_of, pagerState.currentPage + 1, snapshots.size
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(vertical = 16.dp)
+            )
     }
 }
 
@@ -84,10 +85,10 @@ private fun SnapshotCard(
                 Text(
                     text = timestamp,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight. Bold
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "User:  ${ user. name}",
+                    text = "User:  ${user.name}",
                     style = MaterialTheme.typography.bodyLarge
                 )
             }

@@ -25,13 +25,13 @@ class DashboardViewModel(
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
     fun loadSummary() {
-        // In a real app, this would fetch data from a repository
-        // For now, let's mock it
         viewModelScope.launch {
-            _uiState.value = DashboardUiState(
-                lastImport = "2023-10-27",
-                unfollowers = 12
-            )
+            repository.get().let {
+                _uiState.value = DashboardUiState(
+                    lastImport = it.latest?.timestamp?.let { "Dummy Date" } ?: "Never",
+                    unfollowers = it.newUnfollowers.size
+                )
+            }
         }
     }
 

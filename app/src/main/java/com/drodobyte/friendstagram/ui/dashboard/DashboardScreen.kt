@@ -89,7 +89,6 @@ fun DashboardScreen(
                 style = MaterialTheme.typography.headlineLarge
             )
 
-            // Summary Section
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -110,20 +109,20 @@ fun DashboardScreen(
                             )
                         )
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(
-                                R.string.unfollowers_found,
-                                uiState.unfollowers
+                    if (uiState.unfollowers != 0)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(
+                                    R.string.unfollowers_found,
+                                    uiState.unfollowers
+                                )
                             )
-                        )
-                    }
+                        }
                 }
             }
 
-            // Timeline Section (Main Screen)
             TimelineContent(
                 instagram = uiState.instagram,
                 modifier = Modifier.weight(1f)

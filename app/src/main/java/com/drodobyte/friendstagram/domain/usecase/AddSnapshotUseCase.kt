@@ -3,6 +3,7 @@ package com.drodobyte.friendstagram.domain.usecase
 import com.drodobyte.friendstagram.data.parser.InstagramDataParser
 import com.drodobyte.friendstagram.data.repository.InstagramRepository
 import com.drodobyte.friendstagram.domain.model.Instagram
+import com.drodobyte.friendstagram.domain.model.Instagram.User
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +30,7 @@ class AddSnapshotUseCase(
                 val followingNow = relationships1["following"]!! + relationships2["following"]!!
 
                 val instagram = repo.get()
-                val me = instagram.me
+                val me = instagram.me ?: User.New
 
                 val changed =
                     me.let { it.following != followingNow || it.followers != followersNow }
