@@ -14,13 +14,13 @@ import com.drodobyte.friendstagram.R
 import com.drodobyte.friendstagram.domain.model.Instagram
 import java.text.SimpleDateFormat
 import java.util.*
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshots as Snapshots
 
 @Composable
 fun TimelineContent(
     modifier: Modifier = Modifier,
-    instagram: Instagram?
+    snapshots: Snapshots
 ) {
-    val snapshots = instagram?.timeline?.snapshots ?: emptyList()
     val pagerState = rememberPagerState(pageCount = { snapshots.size })
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
 

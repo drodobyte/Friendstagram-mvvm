@@ -52,7 +52,7 @@ fun DashboardScreen(
         }
 
     LaunchedEffect(Unit) {
-        viewModel.loadSummary()
+        viewModel.loadInstagram()
     }
 
     LaunchedEffect(snackbarMessage) {
@@ -123,7 +123,7 @@ fun DashboardScreen(
             }
 
             TimelineContent(
-                instagram = uiState.instagram,
+                snapshots = uiState.snapshots,
                 modifier = Modifier.weight(1f)
             )
         }

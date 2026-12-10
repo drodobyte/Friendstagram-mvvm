@@ -12,10 +12,12 @@ import kotlinx.coroutines.launch
 import java.io.InputStream
 
 data class DashboardUiState(
-    val lastImport: String = "Never",
-    val unfollowers: Int = 0,
-    val instagram: Instagram? = null
-)
+    private val instagram: Instagram? = null,
+) {
+    val lastImport get() = instagram?.latest?.timestamp?.toString() ?: "Never"
+    val unfollowers get() = instagram?.newUnfollowers?.size ?: 0
+    val snapshots get() = instagram?.timeline?.snapshots ?: emptyList()
+}
 
 class DashboardViewModel(
     private val addSnapshot: AddSnapshotUseCase,
@@ -24,14 +26,9 @@ class DashboardViewModel(
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
-    fun loadSummary() {
+    fun loadInstagram() {
         viewModelScope.launch {
-            repository.get().let {
-                _uiState.value = DashboardUiState(
-                    lastImport = it.latest?.timestamp?.let { "Dummy Date" } ?: "Never",
-                    unfollowers = it.newUnfollowers.size
-                )
-            }
+            updateInstagramState()
         }
     }
 
@@ -41,9 +38,12 @@ class DashboardViewModel(
         onResult: (Result<Unit>) -> Unit
     ) {
         viewModelScope.launch {
-            val p1 = addSnapshot(stream1, stream2)
-            onResult(p1)
-            _uiState.value = DashboardUiState(instagram = repository.get())
+            onResult(addSnapshot(stream1, stream2))
+            updateInstagramState()
         }
+    }
+
+    private suspend fun updateInstagramState() {
+        _uiState.value = DashboardUiState(repository.get())
     }
 }
