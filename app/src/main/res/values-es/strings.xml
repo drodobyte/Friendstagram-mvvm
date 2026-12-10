@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Friendstagram</string>
+    <string name="followers">Seguidores</string>
+    <string name="following">Siguiendo</string>
+    <string name="error_importing">Error al importar</string>
+    <string name="imported_successfully">¡Importación exitosa!</string>
+    <string name="last_import">Última toma: %1$s</string>
+    <string name="unfollowers_found">Seguidores perdidos: %1$d</string>
+    <string name="two_files_only">Selecciona 2 archivos</string>
+</resources>
