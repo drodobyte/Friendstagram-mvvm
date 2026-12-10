@@ -135,6 +135,7 @@ fun DashboardScreen(
 
             TimelineContent(
                 snapshots = uiState.snapshots,
+                stats = uiState.stats,
                 modifier = Modifier.weight(1f)
             )
         }

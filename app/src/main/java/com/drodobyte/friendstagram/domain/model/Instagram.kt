@@ -1,16 +1,12 @@
 package com.drodobyte.friendstagram.domain.model
 
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline
-import com.drodobyte.friendstagram.domain.usecase.NewFollowersUseCase
-import com.drodobyte.friendstagram.domain.usecase.NewUnfollowersUseCase
 import com.drodobyte.friendstagram.domain.model.User as BaseUser
 
 data class Instagram(val timeline: Timeline) {
 
     val me get() = latest?.user
     val latest get() = timeline.snapshots.maxByOrNull { it.timestamp }
-    val newUnfollowers get() = NewUnfollowersUseCase()(this)
-    val newFollowers get() = NewFollowersUseCase()(this)
 
     data class User(
         override val id: Id = "",

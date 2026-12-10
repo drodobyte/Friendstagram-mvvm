@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.drodobyte.friendstagram.data.repository.InstagramRepository
 import com.drodobyte.friendstagram.domain.model.Instagram
 import com.drodobyte.friendstagram.domain.usecase.AddSnapshotUseCase
+import com.drodobyte.friendstagram.domain.usecase.StatsUseCase
+import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats
 import com.drodobyte.friendstagram.ui.common.dateLong
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,15 +16,17 @@ import java.io.InputStream
 
 data class DashboardUiState(
     private val instagram: Instagram? = null,
+    val stats: List<Stats> = listOf(Stats())
 ) {
     val lastImport = instagram?.latest?.timestamp?.dateLong
-    val newUnfollowers = instagram?.newUnfollowers?.size ?: 0
-    val newFollowers = instagram?.newFollowers?.size ?: 0
+    val newUnfollowers = stats[0].unfollowers.size
+    val newFollowers = stats[0].followers.size
     val snapshots = instagram?.timeline?.snapshots ?: emptyList()
 }
 
 class DashboardViewModel(
     private val addSnapshot: AddSnapshotUseCase,
+    private val stats: StatsUseCase,
     private val repository: InstagramRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(DashboardUiState())
@@ -46,6 +50,8 @@ class DashboardViewModel(
     }
 
     private suspend fun updateInstagramState() {
-        _uiState.value = DashboardUiState(repository.get())
+        val instagram = repository.get()
+        val stats = stats(instagram)
+        _uiState.value = DashboardUiState(instagram, stats)
     }
 }
