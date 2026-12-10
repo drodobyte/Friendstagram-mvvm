@@ -15,10 +15,11 @@ class NewUnfollowersUseCase {
             if (size <= 1)
                 emptyList()
             else {
-                val sorted = sortedBy { it.timestamp }
+                val sorted = sortedByDescending { it.timestamp }
                 val latest = sorted[0].user.followers.toSet()
-                val afterLatest = sorted[1].user.followers.toSet()
-                (afterLatest - latest).toList()
+                val beforeLatest = sorted[1].user.followers.toSet()
+
+                (beforeLatest - latest).toList()
             }
         }
 }
