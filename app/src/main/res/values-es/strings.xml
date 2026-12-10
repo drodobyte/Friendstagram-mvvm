@@ -9,4 +9,5 @@
     <string name="followers_found">Seguidores ganados: %1$d</string>
     <string name="two_files_only">Selecciona 2 archivos</string>
     <string name="dashboard">Panel de control</string>
+    <string name="never">Nunca</string>
 </resources>

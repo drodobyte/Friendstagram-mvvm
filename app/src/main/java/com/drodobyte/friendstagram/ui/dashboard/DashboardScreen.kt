@@ -104,7 +104,7 @@ fun DashboardScreen(
                         Text(
                             text = stringResource(
                                 R.string.last_import,
-                                uiState.lastImport
+                                uiState.lastImport ?: stringResource(R.string.never)
                             )
                         )
                     }
