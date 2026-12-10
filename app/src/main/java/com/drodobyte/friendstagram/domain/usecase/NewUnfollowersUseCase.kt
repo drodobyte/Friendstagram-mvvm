@@ -11,15 +11,7 @@ class NewUnfollowersUseCase {
      * @return A list of [User] who have unfollowed
      */
     operator fun invoke(instagram: Instagram) =
-        with(instagram.timeline.snapshots) {
-            if (size <= 1)
-                emptyList()
-            else {
-                val sorted = sortedByDescending { it.timestamp }
-                val latest = sorted[0].user.followers.toSet()
-                val beforeLatest = sorted[1].user.followers.toSet()
-
-                (beforeLatest - latest).toList()
-            }
+        instagram.twoLatestFollowersLists { latest, beforeLatest ->
+            (beforeLatest.toSet() - latest.toSet()).toList()
         }
 }

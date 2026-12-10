@@ -108,14 +108,25 @@ fun DashboardScreen(
                             )
                         )
                     }
-                    if (uiState.unfollowers != 0)
+                    if (uiState.newUnfollowers != 0)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = stringResource(
                                     R.string.unfollowers_found,
-                                    uiState.unfollowers
+                                    uiState.newUnfollowers
+                                )
+                            )
+                        }
+                    if (uiState.newFollowers != 0)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(
+                                    R.string.followers_found,
+                                    uiState.newFollowers
                                 )
                             )
                         }

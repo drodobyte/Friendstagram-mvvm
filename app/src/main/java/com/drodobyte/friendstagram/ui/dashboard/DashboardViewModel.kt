@@ -16,7 +16,8 @@ data class DashboardUiState(
     private val instagram: Instagram? = null,
 ) {
     val lastImport = instagram?.latest?.timestamp?.dateLong ?: "Never"
-    val unfollowers = instagram?.newUnfollowers?.size ?: 0
+    val newUnfollowers = instagram?.newUnfollowers?.size ?: 0
+    val newFollowers = instagram?.newFollowers?.size ?: 0
     val snapshots = instagram?.timeline?.snapshots ?: emptyList()
 }
 

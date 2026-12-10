@@ -6,5 +6,6 @@
     <string name="imported_successfully">Imported successfully!</string>
     <string name="last_import">Last import: %1$s</string>
     <string name="unfollowers_found">Unfollowers found: %1$d</string>
+    <string name="followers_found">Followers found: %1$d</string>
     <string name="two_files_only">Choose 2 files</string>
 </resources>
