@@ -27,7 +27,7 @@ class AddSnapshotUseCase(
                 val relationships1 = parser.relationships(stream1)
                 val relationships2 = parser.relationships(stream2)
                 val followersNow = relationships1["followers"]!! + relationships2["followers"]!!
-                val followingNow = relationships1["following"]!! + relationships2["following"]!!
+                val followingNow = relationships1["followings"]!! + relationships2["followings"]!!
 
                 val instagram = repo.get()
                 val me = instagram.me ?: User.New

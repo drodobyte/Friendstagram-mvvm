@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.drodobyte.friendstagram.R
+import com.drodobyte.friendstagram.ui.common.openInputStreams
 
 @Composable
 fun DashboardScreen(
@@ -35,16 +36,14 @@ fun DashboardScreen(
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris: List<Uri> ->
             if (uris.size == 2) {
-                context.contentResolver.openInputStream(uris[0]).use { stream1 ->
-                    stream1?.let {
-                        context.contentResolver.openInputStream(uris[1]).use { stream2 ->
-                            stream2?.let {
-                                viewModel.importJsonFiles(stream1, stream2) {
-                                    it.onSuccess { snackbarMessage = successMessage }
-                                    it.onFailure { snackbarMessage = errorMessage }
-                                }
-                            }
+                context.openInputStreams(uris[0], uris[1]) { stream1, stream2 ->
+                    runCatching {
+                        viewModel.importJsonFiles(stream1!!, stream2!!) {
+                            it.onSuccess { snackbarMessage = successMessage }
+                            it.onFailure { snackbarMessage = errorMessage }
                         }
+                    }.onFailure {
+                        snackbarMessage = errorMessage
                     }
                 }
             } else {

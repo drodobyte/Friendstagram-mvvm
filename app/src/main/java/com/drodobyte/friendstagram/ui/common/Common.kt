@@ -1,8 +1,11 @@
 package com.drodobyte.friendstagram.ui.common
 
+import android.content.Context
+import android.net.Uri
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import java.io.InputStream
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -17,3 +20,9 @@ fun TopAppBar(
         actions = actions
     )
 }
+
+fun <T> Context.openInputStreams(uri1: Uri, uri2: Uri, opened: (InputStream?, InputStream?) -> T) =
+    opened(
+        runCatching { contentResolver.openInputStream(uri1) }.getOrNull(),
+        runCatching { contentResolver.openInputStream(uri2) }.getOrNull()
+    )
