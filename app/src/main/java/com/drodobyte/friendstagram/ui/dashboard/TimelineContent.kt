@@ -87,10 +87,6 @@ private fun SnapshotCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
-                Text(
-                    text = "User:  ${user.name}",
-                    style = MaterialTheme.typography.bodyLarge
-                )
             }
 
             Row(
