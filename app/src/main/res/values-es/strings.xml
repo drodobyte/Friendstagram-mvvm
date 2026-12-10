@@ -6,6 +6,6 @@
     <string name="imported_successfully">¡Importación exitosa!</string>
     <string name="last_import">Última toma: %1$s</string>
     <string name="unfollowers_found">Seguidores perdidos: %1$d</string>
-    <string name="followers_found">Suguidores ganados: %1$d</string>
+    <string name="followers_found">Seguidores ganados: %1$d</string>
     <string name="two_files_only">Selecciona 2 archivos</string>
 </resources>
