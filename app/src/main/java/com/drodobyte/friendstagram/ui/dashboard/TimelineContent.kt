@@ -11,9 +11,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drodobyte.friendstagram.R
-import com.drodobyte.friendstagram.domain.model.Instagram
-import java.text.SimpleDateFormat
-import java.util.*
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
+import com.drodobyte.friendstagram.ui.common.dateShort
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshots as Snapshots
 
 @Composable
@@ -22,7 +21,6 @@ fun TimelineContent(
     snapshots: Snapshots
 ) {
     val pagerState = rememberPagerState(pageCount = { snapshots.size })
-    val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
 
     Column(
         modifier = modifier
@@ -42,7 +40,7 @@ fun TimelineContent(
                 pageSpacing = 32.dp
             ) { page ->
                 val snapshot = snapshots[page]
-                SnapshotCard(snapshot, dateFormat)
+                SnapshotCard(snapshot)
             }
         }
 
@@ -58,12 +56,8 @@ fun TimelineContent(
 }
 
 @Composable
-private fun SnapshotCard(
-    snapshot: Instagram.User.Timeline.Snapshot,
-    dateFormat: SimpleDateFormat
-) {
+private fun SnapshotCard(snapshot: Snapshot) {
     val user = snapshot.user
-    val timestamp = dateFormat.format(Date(snapshot.timestamp))
 
     Card(
         modifier = Modifier
@@ -83,7 +77,7 @@ private fun SnapshotCard(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = timestamp,
+                    text = snapshot.timestamp.dateShort,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )

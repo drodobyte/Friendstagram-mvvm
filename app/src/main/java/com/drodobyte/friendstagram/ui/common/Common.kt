@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import java.io.InputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,3 +29,9 @@ fun <T> Context.openInputStreams(uri1: Uri, uri2: Uri, opened: (InputStream?, In
         runCatching { contentResolver.openInputStream(uri1) }.getOrNull(),
         runCatching { contentResolver.openInputStream(uri2) }.getOrNull()
     )
+
+val Long.dateLong get() = format("MMM d, yyyy, h:mm a")
+val Long.dateShort get() = format("MMM d, yyyy")
+
+private fun Long.format(pattern: String): String =
+    SimpleDateFormat(pattern, Locale.getDefault()).format(Date(this))
