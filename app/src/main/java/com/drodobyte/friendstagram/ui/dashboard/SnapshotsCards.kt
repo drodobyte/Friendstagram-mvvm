@@ -1,6 +1,6 @@
 package com.drodobyte.friendstagram.ui.dashboard
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,11 +40,12 @@ import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.Up
 import com.drodobyte.friendstagram.ui.common.dateShort
 
 @Composable
-fun TimelineContent(
+fun SnapshotsCards(
     modifier: Modifier = Modifier,
     snapshots: Snapshots,
     stats: List<Stats>,
-    onSnapshotClick: (Long) -> Unit
+    onClick: (Snapshot) -> Unit,
+    onLongClick: (Snapshot) -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { snapshots.size })
 
@@ -70,7 +71,8 @@ fun TimelineContent(
                     index = pagerState.currentPage + 1,
                     total = snapshots.size,
                     stats = stats[page],
-                    onSnapshotClick = onSnapshotClick,
+                    onClick = onClick,
+                    onLongClick = onLongClick
                 )
             }
         }
@@ -83,7 +85,8 @@ private fun SnapshotCard(
     index: Int,
     total: Int,
     stats: Stats,
-    onSnapshotClick: (Long) -> Unit,
+    onClick: (Snapshot) -> Unit,
+    onLongClick: (Snapshot) -> Unit,
 ) {
     val user = snapshot.user
 
@@ -91,7 +94,9 @@ private fun SnapshotCard(
         modifier = Modifier
             .fillMaxWidth()
             .height(400.dp)
-            .clickable { onSnapshotClick(snapshot.timestamp) },
+            .combinedClickable(
+                onLongClick = { onLongClick(snapshot) },
+                onClick = { onClick(snapshot) }),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {

@@ -16,7 +16,6 @@ import com.drodobyte.friendstagram.ui.dashboard.DashboardScreen
 import com.drodobyte.friendstagram.ui.dashboard.DashboardViewModel
 import com.drodobyte.friendstagram.ui.navigation.DashboardKey
 import com.drodobyte.friendstagram.ui.navigation.Navigator
-import com.drodobyte.friendstagram.ui.navigation.SnapshotKey
 import com.drodobyte.friendstagram.ui.navigation.rememberNavigationState
 import com.drodobyte.friendstagram.ui.theme.FriendstagramTheme
 
@@ -50,14 +49,15 @@ fun InstagramApp(viewModel: DashboardViewModel) {
         startRoute = startRoute,
         topLevelRoutes = topLevelRoutes
     )
-    val navigator = remember { Navigator(navigationState) }
+    val nav = remember { Navigator(navigationState) }
 
     val entryProvider = @Composable { key: Any ->
         when (key) {
             is DashboardKey -> {
-                DashboardScreen(viewModel = viewModel) {
-                    navigator.navigate(SnapshotKey(it))
-                }
+                DashboardScreen(
+                    viewModel = viewModel,
+                    onSnapshotClick = { }
+                )
             }
 
             else -> {}
@@ -66,6 +66,6 @@ fun InstagramApp(viewModel: DashboardViewModel) {
 
     NavDisplay(
         entries = navigationState.toEntries(entryProvider),
-        onBack = { navigator.goBack() }
+        onBack = { nav.goBack() }
     )
 }

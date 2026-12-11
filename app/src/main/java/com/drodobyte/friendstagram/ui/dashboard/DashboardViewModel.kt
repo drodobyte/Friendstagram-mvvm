@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.drodobyte.friendstagram.data.repository.InstagramRepository
 import com.drodobyte.friendstagram.domain.model.Instagram
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
 import com.drodobyte.friendstagram.domain.usecase.AddSnapshotUseCase
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats
@@ -46,6 +47,13 @@ class DashboardViewModel(
     ) {
         viewModelScope.launch {
             onResult(addSnapshot(stream1, stream2))
+            updateInstagramState()
+        }
+    }
+
+    fun delete(snapshot: Snapshot) {
+        viewModelScope.launch {
+            repository.delete(snapshot)
             updateInstagramState()
         }
     }
