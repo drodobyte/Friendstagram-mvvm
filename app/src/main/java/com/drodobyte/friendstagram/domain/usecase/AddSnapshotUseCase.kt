@@ -2,9 +2,7 @@ package com.drodobyte.friendstagram.domain.usecase
 
 import com.drodobyte.friendstagram.data.parser.InstagramDataParser
 import com.drodobyte.friendstagram.data.repository.InstagramRepository
-import com.drodobyte.friendstagram.domain.model.Instagram
 import com.drodobyte.friendstagram.domain.model.Instagram.User
-import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,28 +28,21 @@ class AddSnapshotUseCase(
                 val followingNow = relationships1["followings"]!! + relationships2["followings"]!!
 
                 val instagram = repo.get()
-                val me = instagram.me ?: User.New
+                val user = instagram.me ?: User.New
 
                 val changed =
-                    me.let { it.following != followingNow || it.followers != followersNow }
+                    user.let { it.following != followingNow || it.followers != followersNow }
 
                 if (changed) {
-                    val newSnapshot = Snapshot(
-                        timestamp = System.currentTimeMillis(),
-                        user = me.copy(
-                            followers = followersNow,
-                            following = followingNow
+                    repo.add(
+                        Snapshot(
+                            timestamp = System.currentTimeMillis(),
+                            user = user.copy(
+                                followers = followersNow,
+                                following = followingNow
+                            )
                         )
                     )
-                    repo.replace(
-                        Instagram(
-                            Timeline(
-                                buildList {
-                                    add(newSnapshot)
-                                    addAll(instagram.timeline.snapshots)
-                                }
-                            )
-                        ))
                 }
             }
         }
