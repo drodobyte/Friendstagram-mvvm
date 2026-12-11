@@ -3,7 +3,7 @@ package com.drodobyte.friendstagram.ui.snapshot
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.drodobyte.friendstagram.data.repository.InstagramRepository
-import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

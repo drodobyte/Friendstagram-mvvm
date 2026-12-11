@@ -16,7 +16,7 @@ class InstagramRepositoryImpl(
         dao.replace(InstagramEntity(instagram = instagram))
 
     override suspend fun snapshot(timestamp: Long) =
-        get().timeline.snapshots.find { it.timestamp == timestamp }
+        get().snapshots.find { it.timestamp == timestamp }
 
     override suspend fun add(snapshot: Snapshot) =
         replace(buildList {
