@@ -7,4 +7,4 @@ import kotlinx.serialization.Serializable
 object DashboardKey : NavKey
 
 @Serializable
-data class SnapshotKey(val id: Long) : NavKey
+data class SnapshotKey(val timestamp: Long) : NavKey

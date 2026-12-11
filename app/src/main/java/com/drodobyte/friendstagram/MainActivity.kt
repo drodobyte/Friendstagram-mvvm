@@ -16,7 +16,10 @@ import com.drodobyte.friendstagram.ui.dashboard.DashboardScreen
 import com.drodobyte.friendstagram.ui.dashboard.DashboardViewModel
 import com.drodobyte.friendstagram.ui.navigation.DashboardKey
 import com.drodobyte.friendstagram.ui.navigation.Navigator
+import com.drodobyte.friendstagram.ui.navigation.SnapshotKey
 import com.drodobyte.friendstagram.ui.navigation.rememberNavigationState
+import com.drodobyte.friendstagram.ui.snapshot.SnapshotScreen
+import com.drodobyte.friendstagram.ui.snapshot.SnapshotViewModel
 import com.drodobyte.friendstagram.ui.theme.FriendstagramTheme
 
 class MainActivity : ComponentActivity() {
@@ -33,7 +36,10 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    InstagramApp(di.dashboardViewModel())
+                    InstagramApp(
+                        di.dashboardViewModel(),
+                        di.snapshotViewModel()
+                    )
                 }
             }
         }
@@ -41,7 +47,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun InstagramApp(viewModel: DashboardViewModel) {
+fun InstagramApp(
+    dashboardViewModel: DashboardViewModel,
+    snapshotViewModel: SnapshotViewModel
+) {
     val startRoute = DashboardKey
     val topLevelRoutes = setOf(DashboardKey)
 
@@ -55,11 +64,12 @@ fun InstagramApp(viewModel: DashboardViewModel) {
         when (key) {
             is DashboardKey -> {
                 DashboardScreen(
-                    viewModel = viewModel,
-                    onSnapshotClick = { }
+                    viewModel = dashboardViewModel,
+                    onSnapshotClick = { nav.navigate(SnapshotKey(it.timestamp)) }
                 )
             }
 
+            is SnapshotKey -> SnapshotScreen(key.timestamp, snapshotViewModel) { }
             else -> {}
         }
     }

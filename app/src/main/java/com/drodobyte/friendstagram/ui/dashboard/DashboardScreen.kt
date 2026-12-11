@@ -23,7 +23,7 @@ import com.drodobyte.friendstagram.ui.common.openInputStreams
 fun DashboardScreen(
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel,
-    onSnapshotClick: (Snapshot) -> Unit,
+    onSnapshotClick: (Snapshot) -> Unit
 ) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }

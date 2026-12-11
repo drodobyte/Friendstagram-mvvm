@@ -6,6 +6,7 @@ import com.drodobyte.friendstagram.data.repository.InstagramRepositoryImpl
 import com.drodobyte.friendstagram.domain.usecase.AddSnapshotUseCase
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase
 import com.drodobyte.friendstagram.ui.dashboard.DashboardViewModel
+import com.drodobyte.friendstagram.ui.snapshot.SnapshotViewModel
 
 class DI(private val context: Context) {
 
@@ -17,5 +18,10 @@ class DI(private val context: Context) {
             addSnapshot = AddSnapshotUseCase(repo, InstagramDataParser()),
             stats = StatsUseCase(),
             repository = repo
+        )
+
+    fun snapshotViewModel() =
+        SnapshotViewModel(
+            repo = repo
         )
 }
