@@ -142,8 +142,14 @@ private fun StatItem(
     trend: Trend = None
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        if (trend == Up)
-            Icon(imageVector = arrowUp, contentDescription = null, tint = Green)
+        Box(
+            modifier = Modifier.height(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (trend == Up) {
+                Icon(imageVector = arrowUp, contentDescription = null, tint = Green)
+            }
+        }
 
         Text(text = label, style = MaterialTheme.typography.labelMedium)
         Text(
@@ -152,8 +158,14 @@ private fun StatItem(
             color = MaterialTheme.colorScheme.primary
         )
 
-        if (trend == Down)
-            Icon(imageVector = arrowDown, contentDescription = null, tint = Red)
+        Box(
+            modifier = Modifier.height(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (trend == Down) {
+                Icon(imageVector = arrowDown, contentDescription = null, tint = Red)
+            }
+        }
     }
 }
 
