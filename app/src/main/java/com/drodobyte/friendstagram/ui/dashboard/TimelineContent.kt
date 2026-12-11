@@ -120,7 +120,7 @@ private fun SnapshotCard(
                     Stats(
                         label = stringResource(R.string.following),
                         count = user.following.size,
-                        trend = stats.followersTrend
+                        trend = stats.followingsTrend
                     )
                 }
             }
