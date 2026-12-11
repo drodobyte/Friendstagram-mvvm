@@ -16,13 +16,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.drodobyte.friendstagram.R
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
 import com.drodobyte.friendstagram.ui.common.openInputStreams
+
 
 @Composable
 fun DashboardScreen(
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel,
-    onSnapshotClick: (Long) -> Unit
+    onSnapshotClick: (Snapshot) -> Unit
 ) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }

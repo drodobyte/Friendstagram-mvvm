@@ -44,7 +44,7 @@ fun TimelineContent(
     modifier: Modifier = Modifier,
     snapshots: Snapshots,
     stats: List<Stats>,
-    onSnapshotClick: (Long) -> Unit
+    onSnapshotClick: (Snapshot) -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { snapshots.size })
 
@@ -83,7 +83,7 @@ private fun SnapshotCard(
     index: Int,
     total: Int,
     stats: Stats,
-    onSnapshotClick: (Long) -> Unit,
+    onSnapshotClick: (Snapshot) -> Unit,
 ) {
     val user = snapshot.user
 
@@ -91,7 +91,7 @@ private fun SnapshotCard(
         modifier = Modifier
             .fillMaxWidth()
             .height(400.dp)
-            .clickable { onSnapshotClick(snapshot.timestamp) },
+            .clickable { onSnapshotClick(snapshot) },
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
