@@ -16,7 +16,7 @@ import com.drodobyte.friendstagram.ui.dashboard.DashboardScreen
 import com.drodobyte.friendstagram.ui.dashboard.DashboardViewModel
 import com.drodobyte.friendstagram.ui.navigation.DashboardKey
 import com.drodobyte.friendstagram.ui.navigation.Navigator
-import com.drodobyte.friendstagram.ui.navigation.TimelineKey
+import com.drodobyte.friendstagram.ui.navigation.SnapshotKey
 import com.drodobyte.friendstagram.ui.navigation.rememberNavigationState
 import com.drodobyte.friendstagram.ui.theme.FriendstagramTheme
 
@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun InstagramApp(viewModel: DashboardViewModel) {
     val startRoute = DashboardKey
-    val topLevelRoutes = setOf(DashboardKey, TimelineKey)
+    val topLevelRoutes = setOf(DashboardKey)
 
     val navigationState = rememberNavigationState(
         startRoute = startRoute,
@@ -55,7 +55,9 @@ fun InstagramApp(viewModel: DashboardViewModel) {
     val entryProvider = @Composable { key: Any ->
         when (key) {
             is DashboardKey -> {
-                DashboardScreen(viewModel = viewModel)
+                DashboardScreen(viewModel = viewModel) {
+                    navigator.navigate(SnapshotKey(it))
+                }
             }
 
             else -> {}

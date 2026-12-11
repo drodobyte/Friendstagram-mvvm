@@ -1,5 +1,6 @@
 package com.drodobyte.friendstagram.ui.dashboard
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,7 +43,8 @@ import com.drodobyte.friendstagram.ui.common.dateShort
 fun TimelineContent(
     modifier: Modifier = Modifier,
     snapshots: Snapshots,
-    stats: List<Stats>
+    stats: List<Stats>,
+    onSnapshotClick: (Long) -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { snapshots.size })
 
@@ -68,6 +70,7 @@ fun TimelineContent(
                     index = pagerState.currentPage + 1,
                     total = snapshots.size,
                     stats = stats[page],
+                    onSnapshotClick = onSnapshotClick,
                 )
             }
         }
@@ -80,13 +83,15 @@ private fun SnapshotCard(
     index: Int,
     total: Int,
     stats: Stats,
+    onSnapshotClick: (Long) -> Unit,
 ) {
     val user = snapshot.user
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(400.dp),
+            .height(400.dp)
+            .clickable { onSnapshotClick(snapshot.timestamp) },
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Box(modifier = Modifier.fillMaxSize()) {

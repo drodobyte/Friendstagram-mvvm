@@ -21,7 +21,8 @@ import com.drodobyte.friendstagram.ui.common.openInputStreams
 @Composable
 fun DashboardScreen(
     modifier: Modifier = Modifier,
-    viewModel: DashboardViewModel
+    viewModel: DashboardViewModel,
+    onSnapshotClick: (Long) -> Unit
 ) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -145,9 +146,10 @@ fun DashboardScreen(
             }
 
             TimelineContent(
+                modifier = Modifier.weight(1f),
                 snapshots = uiState.snapshots,
                 stats = uiState.stats,
-                modifier = Modifier.weight(1f)
+                onSnapshotClick = onSnapshotClick
             )
         }
     }

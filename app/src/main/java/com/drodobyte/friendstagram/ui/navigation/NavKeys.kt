@@ -4,16 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class ListType {
-    UNFOLLOWERS,
-    NON_MUTUAL
-}
-
-@Serializable
 object DashboardKey : NavKey
 
 @Serializable
-data class ListKey(val type: ListType) : NavKey
-
-@Serializable
-object TimelineKey : NavKey
+data class SnapshotKey(val id: Long) : NavKey
