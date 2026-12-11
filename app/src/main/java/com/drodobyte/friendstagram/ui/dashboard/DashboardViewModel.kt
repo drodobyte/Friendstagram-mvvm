@@ -21,6 +21,7 @@ data class DashboardUiState(
     val lastImport = instagram?.latest?.timestamp?.dateLong
     val newUnfollowers = stats[0].unfollowers.size
     val newFollowers = stats[0].followers.size
+    val nonMutual = stats[0].nonMutual.size
     val snapshots = instagram?.timeline?.snapshots ?: emptyList()
 }
 

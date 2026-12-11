@@ -130,6 +130,17 @@ fun DashboardScreen(
                                 )
                             )
                         }
+                    if (uiState.nonMutual != 0)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(
+                                    R.string.non_mutual_found,
+                                    uiState.nonMutual
+                                )
+                            )
+                        }
                 }
             }
 

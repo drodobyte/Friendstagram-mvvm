@@ -1,14 +1,20 @@
 package com.drodobyte.friendstagram.domain.usecase
 
+import com.drodobyte.friendstagram.domain.model.Instagram.User
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Followers
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
-import com.drodobyte.friendstagram.domain.model.User
 
+/**
+ * Identifies users that no longer follow us
+ */
 class NewUnfollowersUseCase {
-    /**
-     * Identifies users that no longer follow us
-     *
-     * @return A list of [User] who have unfollowed
-     */
+
     operator fun invoke(recent: Snapshot, lessRecent: Snapshot) =
-        (lessRecent.user.followers.toSet() - recent.user.followers.toSet()).toList()
+        this(recent.user, lessRecent.user)
+
+    operator fun invoke(recent: User, lessRecent: User) =
+        this(recent.followers, lessRecent.followers)
+
+    operator fun invoke(recent: Followers, lessRecent: Followers) =
+        (lessRecent.toSet() - recent.toSet()).toList()
 }
