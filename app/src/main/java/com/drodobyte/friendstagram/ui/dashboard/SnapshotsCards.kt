@@ -68,7 +68,7 @@ fun SnapshotsCards(
             ) { page ->
                 SnapshotCard(
                     snapshot = snapshots[page],
-                    index = pagerState.currentPage + 1,
+                    index = page + 1,
                     total = snapshots.size,
                     stats = stats[page],
                     onClick = onClick,
