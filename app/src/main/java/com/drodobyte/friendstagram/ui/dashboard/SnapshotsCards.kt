@@ -30,8 +30,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drodobyte.friendstagram.R
-import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
-import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshots
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshots
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.Down

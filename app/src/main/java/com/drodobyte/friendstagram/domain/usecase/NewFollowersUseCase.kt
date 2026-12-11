@@ -2,7 +2,7 @@ package com.drodobyte.friendstagram.domain.usecase
 
 import com.drodobyte.friendstagram.domain.model.Instagram.User
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Followers
-import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
 
 /**
  * Identifies users that started following us

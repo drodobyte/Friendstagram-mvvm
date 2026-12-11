@@ -1,12 +1,12 @@
 package com.drodobyte.friendstagram.domain.model
 
-import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshots as Snapshots
 import com.drodobyte.friendstagram.domain.model.User as BaseUser
 
-data class Instagram(val timeline: Timeline) {
+data class Instagram(val snapshots: Snapshots) {
 
     val me get() = latest?.user
-    val latest get() = timeline.snapshots.maxByOrNull { it.timestamp }
+    val latest get() = snapshots.maxByOrNull { it.timestamp }
 
     data class User(
         override val id: Id = "",
@@ -19,11 +19,8 @@ data class Instagram(val timeline: Timeline) {
         typealias Following = List<BaseUser>
         typealias Followers = List<BaseUser>
 
-        data class Timeline(val snapshots: Snapshots) {
-
-            data class Snapshot(val timestamp: Long, val user: User)
-            typealias Snapshots = List<Snapshot>
-        }
+        data class Snapshot(val timestamp: Long, val user: User)
+        typealias Snapshots = List<Snapshot>
 
         companion object {
             val New = User()
@@ -31,6 +28,6 @@ data class Instagram(val timeline: Timeline) {
     }
 
     companion object {
-        val New = Instagram(Timeline(emptyList()))
+        val New = Instagram(emptyList())
     }
 }

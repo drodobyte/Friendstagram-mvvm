@@ -2,7 +2,7 @@ package com.drodobyte.friendstagram.domain.usecase
 
 import com.drodobyte.friendstagram.domain.model.Instagram.User
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Following
-import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
 
 class NewFollowingsUseCase {
 

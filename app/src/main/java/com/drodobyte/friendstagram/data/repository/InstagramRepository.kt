@@ -1,7 +1,7 @@
 package com.drodobyte.friendstagram.data.repository
 
 import com.drodobyte.friendstagram.domain.model.Instagram
-import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
 
 interface InstagramRepository {
     suspend fun get(): Instagram

@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.drodobyte.friendstagram.data.repository.InstagramRepository
 import com.drodobyte.friendstagram.domain.model.Instagram
-import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
 import com.drodobyte.friendstagram.domain.usecase.AddSnapshotUseCase
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats
@@ -23,7 +23,7 @@ data class DashboardUiState(
     val newUnfollowers = stats[0].unfollowers.size
     val newFollowers = stats[0].followers.size
     val nonMutual = stats[0].nonMutual.size
-    val snapshots = instagram?.timeline?.snapshots ?: emptyList()
+    val snapshots = instagram?.snapshots ?: emptyList()
 }
 
 class DashboardViewModel(
