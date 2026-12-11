@@ -7,5 +7,6 @@ interface InstagramRepository {
     suspend fun get(): Instagram
     suspend fun replace(instagram: Instagram)
     suspend fun add(snapshot: Snapshot)
+    suspend fun delete(snapshot: Snapshot)
     suspend fun delete()
 }

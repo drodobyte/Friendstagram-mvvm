@@ -17,18 +17,18 @@ class InstagramRepositoryImpl(
         dao.replace(InstagramEntity(instagram = instagram))
 
     override suspend fun add(snapshot: Snapshot) =
-        replace(
-            Instagram(
-                Timeline(
-                    buildList {
-                        add(snapshot)
-                        addAll(get().timeline.snapshots)
-                        sortedByDescending { it.timestamp }
-                    }
-                )
-            )
-        )
+        replace(buildList {
+            add(snapshot)
+            addAll(get().timeline.snapshots)
+            sortedByDescending { it.timestamp }
+        })
+
+    override suspend fun delete(snapshot: Snapshot) =
+        replace(get().timeline.snapshots.filterNot { it == snapshot })
 
     override suspend fun delete() =
         dao.delete()
+
+    private suspend fun replace(snapshots: List<Snapshot>) =
+        replace(Instagram(Timeline(snapshots)))
 }
