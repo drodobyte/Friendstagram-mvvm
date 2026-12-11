@@ -1,13 +1,24 @@
 package com.drodobyte.friendstagram.ui.dashboard
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowDown
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowUp
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color.Companion.Green
@@ -17,12 +28,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drodobyte.friendstagram.R
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
+import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshots
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats
 import com.drodobyte.friendstagram.ui.common.dateShort
 import com.drodobyte.friendstagram.ui.dashboard.Trend.Down
 import com.drodobyte.friendstagram.ui.dashboard.Trend.None
 import com.drodobyte.friendstagram.ui.dashboard.Trend.Up
-import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshots as Snapshots
 
 @Composable
 fun TimelineContent(
@@ -131,19 +142,18 @@ private fun StatItem(
     trend: Trend = None
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        if (trend != None) {
-            Icon(
-                imageVector = if (trend == Up) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
-                contentDescription = null,
-                tint = if (trend == Up) Green else Red
-            )
-        }
+        if (trend == Up)
+            Icon(imageVector = arrowUp, contentDescription = null, tint = Green)
+
         Text(text = label, style = MaterialTheme.typography.labelMedium)
         Text(
             text = count.toString(),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary
         )
+
+        if (trend == Down)
+            Icon(imageVector = arrowDown, contentDescription = null, tint = Red)
     }
 }
 
@@ -157,3 +167,6 @@ private val Stats.trend
         followers.size < unfollowers.size -> Down
         else -> None
     }
+
+private val arrowUp = Icons.Default.KeyboardDoubleArrowUp
+private val arrowDown = Icons.Default.KeyboardDoubleArrowDown
