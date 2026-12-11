@@ -4,12 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowDown
 import androidx.compose.material.icons.filled.KeyboardDoubleArrowUp
@@ -17,12 +20,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color.Companion.Green
-import androidx.compose.ui.graphics.Color.Companion.Red
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,10 +32,11 @@ import com.drodobyte.friendstagram.R
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshot
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Timeline.Snapshots
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats
+import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend
+import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.Down
+import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.None
+import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.Up
 import com.drodobyte.friendstagram.ui.common.dateShort
-import com.drodobyte.friendstagram.ui.dashboard.Trend.Down
-import com.drodobyte.friendstagram.ui.dashboard.Trend.None
-import com.drodobyte.friendstagram.ui.dashboard.Trend.Up
 
 @Composable
 fun TimelineContent(
@@ -64,8 +67,7 @@ fun TimelineContent(
                     snapshot = snapshots[page],
                     index = pagerState.currentPage + 1,
                     total = snapshots.size,
-                    followersTrend = stats[page].trend,
-                    followingTrend = Up
+                    stats = stats[page],
                 )
             }
         }
@@ -77,8 +79,7 @@ private fun SnapshotCard(
     snapshot: Snapshot,
     index: Int,
     total: Int,
-    followersTrend: Trend = None,
-    followingTrend: Trend = None
+    stats: Stats,
 ) {
     val user = snapshot.user
 
@@ -111,15 +112,15 @@ private fun SnapshotCard(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
-                    StatItem(
+                    Stats(
                         label = stringResource(R.string.followers),
                         count = user.followers.size,
-                        trend = followersTrend
+                        trend = stats.followersTrend
                     )
-                    StatItem(
+                    Stats(
                         label = stringResource(R.string.following),
                         count = user.following.size,
-                        trend = followingTrend
+                        trend = stats.followersTrend
                     )
                 }
             }
@@ -136,20 +137,14 @@ private fun SnapshotCard(
 }
 
 @Composable
-private fun StatItem(
+private fun Stats(
     label: String,
     count: Int,
     trend: Trend = None
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier.height(24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            if (trend == Up) {
-                Icon(imageVector = arrowUp, contentDescription = null, tint = Green)
-            }
-        }
+        Trend(Up, trend)
+        Spacer(Modifier.height(12.dp))
 
         Text(text = label, style = MaterialTheme.typography.labelMedium)
         Text(
@@ -158,27 +153,33 @@ private fun StatItem(
             color = MaterialTheme.colorScheme.primary
         )
 
-        Box(
-            modifier = Modifier.height(24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            if (trend == Down) {
-                Icon(imageVector = arrowDown, contentDescription = null, tint = Red)
+        Spacer(Modifier.height(12.dp))
+        Trend(Down, trend)
+    }
+}
+
+@Composable
+private fun Trend(anchor: Trend, trend: Trend) =
+    Box(
+        modifier = Modifier.height(32.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        if (anchor == trend)
+            Surface(
+                color = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                shape = CircleShape,
+                modifier = Modifier.size(48.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(imageVector = trend.icon, contentDescription = null)
+                }
             }
-        }
-    }
-}
-
-enum class Trend {
-    Up, Down, None
-}
-
-private val Stats.trend
-    get() = when {
-        followers.size > unfollowers.size -> Up
-        followers.size < unfollowers.size -> Down
-        else -> None
     }
 
-private val arrowUp = Icons.Default.KeyboardDoubleArrowUp
-private val arrowDown = Icons.Default.KeyboardDoubleArrowDown
+private val Trend.icon
+    get() = when (this) {
+        Up -> Icons.Default.KeyboardDoubleArrowUp
+        Down -> Icons.Default.KeyboardDoubleArrowDown
+        else -> Icons.Default.KeyboardDoubleArrowUp
+    }
