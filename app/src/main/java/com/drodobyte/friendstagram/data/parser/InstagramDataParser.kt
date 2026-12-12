@@ -2,7 +2,7 @@ package com.drodobyte.friendstagram.data.parser
 
 import com.drodobyte.friendstagram.data.adapter.followers
 import com.drodobyte.friendstagram.data.adapter.followings
-import com.drodobyte.friendstagram.domain.model.User
+import com.drodobyte.friendstagram.domain.model.Instagram.User
 import java.io.InputStream
 
 class InstagramDataParser {

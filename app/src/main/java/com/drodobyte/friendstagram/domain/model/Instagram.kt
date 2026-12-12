@@ -16,8 +16,8 @@ data class Instagram(val snapshots: Snapshots) {
         val following: Following = emptyList()
     ) : BaseUser(id, name) {
 
-        typealias Following = List<BaseUser>
-        typealias Followers = List<BaseUser>
+        typealias Following = List<User>
+        typealias Followers = List<User>
 
         data class Snapshot(val timestamp: Long, val user: User)
         typealias Snapshots = List<Snapshot>

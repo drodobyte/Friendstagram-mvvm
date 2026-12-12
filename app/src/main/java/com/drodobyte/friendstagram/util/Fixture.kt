@@ -20,7 +20,7 @@ object Fixture {
         id = "cani",
         name = "cani",
         url = "cani url",
-        followers = List(followers) { BaseUser("f$it", "Follower $it") },
-        following = List(followings) { BaseUser("l$it", "Following $it") }
+        followers = List(followers) { User("f$it", "Follower $it") },
+        following = List(followings) { User("l$it", "Following $it") }
     )
 }

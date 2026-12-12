@@ -1,5 +1,6 @@
 package com.drodobyte.friendstagram.ui.snapshot
 
+import androidx.compose.foundation.clickable
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,9 +13,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.drodobyte.friendstagram.R
 import com.drodobyte.friendstagram.domain.model.User
 import com.drodobyte.friendstagram.ui.common.TopAppBar
@@ -30,6 +33,11 @@ fun SnapshotScreen(
 
     LaunchedEffect(Unit) {
         viewModel.loadSnapshot(id)
+    }
+
+    val uriHandler = LocalUriHandler.current
+    LaunchedEffect(state.url) {
+        state.url?.let { uriHandler.openUri(it.toUri().toString()) }
     }
 
     Scaffold(
@@ -121,7 +129,7 @@ fun SnapshotScreen(
                             it.name.contains(state.query, ignoreCase = true)
                         } ?: emptyList()
                     ) { user ->
-                        UserItem(user)
+                        User(user) { viewModel.clicked(user) }
                     }
                 }
             }
@@ -143,7 +151,7 @@ fun SnapshotScreen(
                             it.name.contains(state.query, ignoreCase = true)
                         } ?: emptyList()
                     ) { user ->
-                        UserItem(user)
+                        User(user) { viewModel.clicked(user) }
                     }
                 }
             }
@@ -152,9 +160,14 @@ fun SnapshotScreen(
 }
 
 @Composable
-private fun UserItem(user: User) {
+private fun User(
+    user: User,
+    onClick: () -> Unit
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
