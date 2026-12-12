@@ -176,11 +176,6 @@ private fun User(
             modifier = Modifier.padding(12.dp)
         ) {
             Text(
-                text = user.name,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
                 text = user.id,
                 style = MaterialTheme.typography.bodySmall
             )
