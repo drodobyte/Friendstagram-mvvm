@@ -13,7 +13,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.drodobyte.friendstagram.R
 import com.drodobyte.friendstagram.domain.model.User
 import com.drodobyte.friendstagram.ui.common.TopAppBar
 
@@ -105,7 +107,7 @@ fun SnapshotScreen(
             // Followers List
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Followers",
+                    text = stringResource(R.string.followers),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -127,7 +129,7 @@ fun SnapshotScreen(
             // Followings List
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Following",
+                    text = stringResource(R.string.following),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )

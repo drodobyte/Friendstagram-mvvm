@@ -2,7 +2,6 @@ package com.drodobyte.friendstagram.domain.usecase
 
 import com.drodobyte.friendstagram.domain.model.Instagram
 import com.drodobyte.friendstagram.domain.model.User
-import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.*
 
 /**
 Identifies common use cases like new unfollowers/followers, non-mutual connections, etc…,
@@ -36,20 +35,5 @@ class StatsUseCase {
         enum class Trend {
             Up, Down, None
         }
-    }
-
-    companion object {
-        private val newFollowers = NewFollowersUseCase()
-        private val newUnfollowers = NewUnfollowersUseCase()
-        private val newFollowings = NewFollowingsUseCase()
-        private val newUnfollowing = NewUnfollowingUseCase()
-        private val nonMutual = NonMutualConnectionsUseCase()
-
-        private val Int.trend
-            get() = when {
-                this > 0 -> Up
-                this < 0 -> Down
-                else -> None
-            }
     }
 }
