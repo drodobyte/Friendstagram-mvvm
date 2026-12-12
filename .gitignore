@@ -13,3 +13,18 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# These are added by me, we can re-added later
+/.idea/.gitignore
+/.idea/.name
+/.idea/AndroidProjectSystem.xml
+/.idea/appInsightsSettings.xml
+/.idea/codeStyles/codeStyleConfig.xml
+/.idea/compiler.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/gradle.xml
+/.idea/misc.xml
+/.idea/codeStyles/Project.xml
+/.idea/project_id.xml
+/.idea/runConfigurations.xml
+/.idea/vcs.xml
