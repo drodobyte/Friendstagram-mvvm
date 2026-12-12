@@ -12,7 +12,8 @@ import kotlinx.coroutines.launch
 data class SnapshotUiState(
     val snapshot: Snapshot? = null,
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val query: String = ""
 )
 
 class SnapshotViewModel(
@@ -35,5 +36,9 @@ class SnapshotViewModel(
                 state.value = state.value.copy(error = e.message, isLoading = false)
             }
         }
+    }
+
+    fun onSearch(query: String) {
+        state.value = state.value.copy(query = query)
     }
 }

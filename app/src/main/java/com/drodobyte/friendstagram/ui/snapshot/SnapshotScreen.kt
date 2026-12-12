@@ -5,12 +5,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.drodobyte.friendstagram.domain.model.User
 import com.drodobyte.friendstagram.ui.common.TopAppBar
@@ -22,6 +22,7 @@ fun SnapshotScreen(
     onBack: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
+    var isSearchMode by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.loadSnapshot(id)
@@ -29,14 +30,49 @@ fun SnapshotScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Snapshot Details") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            if (isSearchMode) {
+                TopAppBar(
+                    title = {
+                        TextField(
+                            value = state.query,
+                            onValueChange = { viewModel.onSearch(it) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text("Search users...") },
+                            trailingIcon = {
+                                IconButton(onClick = {
+                                    isSearchMode = false
+                                    viewModel.onSearch("")
+                                }) {
+                                    Icon(Icons.Default.Close, contentDescription = "Clear search")
+                                }
+                            }
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = {
+                            isSearchMode = false
+                            viewModel.onSearch("")
+                        }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
                     }
-                }
-            )
+                )
+            } else {
+                TopAppBar(
+                    title = { Text("Snapshot Details") },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { isSearchMode = true }) {
+                            Icon(Icons.Default.Search, contentDescription = "Search")
+                        }
+                    }
+                )
+            }
         }
     ) { paddingValues ->
         Row(
@@ -58,7 +94,11 @@ fun SnapshotScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
-                    items(state.snapshot?.user?.followers ?: emptyList()) { user ->
+                    items(
+                        items = state.snapshot?.user?.followers?.filter {
+                            it.name.contains(state.query, ignoreCase = true)
+                        } ?: emptyList()
+                    ) { user ->
                         UserItem(user)
                     }
                 }
@@ -76,7 +116,11 @@ fun SnapshotScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
-                    items(state.snapshot?.user?.following ?: emptyList()) { user ->
+                    items(
+                        items = state.snapshot?.user?.following?.filter {
+                            it.name.contains(state.query, ignoreCase = true)
+                        } ?: emptyList()
+                    ) { user ->
                         UserItem(user)
                     }
                 }
@@ -99,7 +143,7 @@ private fun UserItem(user: User) {
             Text(
                 text = user.name,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                fontWeight = FontWeight.Bold
             )
             Text(
                 text = user.id,
