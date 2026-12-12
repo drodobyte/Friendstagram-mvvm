@@ -1,5 +1,6 @@
 package com.drodobyte.friendstagram.ui.snapshot
 
+import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -9,6 +10,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,14 +32,42 @@ fun SnapshotScreen(
 
     Scaffold(
         topBar = {
-            if (isSearchMode) {
-                TopAppBar(
-                    title = {
+            TopAppBar(
+                title = { Text(if (isSearchMode) "Search" else "Snapshot Details") },
+                navigationIcon = {
+                    IconButton(onClick = {
+                        if (isSearchMode) {
+                            isSearchMode = false
+                            viewModel.onSearch("")
+                        } else {
+                            onBack()
+                        }
+                    }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
+        },
+        floatingActionButton = {
+            Box(contentAlignment = Alignment.BottomEnd) {
+                AnimatedVisibility(
+                    visible = isSearchMode,
+                    enter = fadeIn() + expandHorizontally(),
+                    exit = fadeOut() + shrinkHorizontally()
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .width(300.dp)
+                            .wrapContentHeight(),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        tonalElevation = 6.dp
+                    ) {
                         TextField(
                             value = state.query,
                             onValueChange = { viewModel.onSearch(it) },
                             singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             placeholder = { Text("Search users...") },
                             trailingIcon = {
                                 IconButton(onClick = {
@@ -48,30 +78,20 @@ fun SnapshotScreen(
                                 }
                             }
                         )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            isSearchMode = false
-                            viewModel.onSearch("")
-                        }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                        }
                     }
-                )
-            } else {
-                TopAppBar(
-                    title = { Text("Snapshot Details") },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = { isSearchMode = true }) {
-                            Icon(Icons.Default.Search, contentDescription = "Search")
-                        }
+                }
+
+                AnimatedVisibility(
+                    visible = !isSearchMode,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut()
+                ) {
+                    FloatingActionButton(
+                        onClick = { isSearchMode = true }
+                    ) {
+                        Icon(Icons.Default.Search, contentDescription = "Search")
                     }
-                )
+                }
             }
         }
     ) { paddingValues ->
