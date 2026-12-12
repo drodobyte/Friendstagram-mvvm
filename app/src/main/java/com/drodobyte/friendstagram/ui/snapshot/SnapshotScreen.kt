@@ -11,7 +11,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.drodobyte.friendstagram.R
 import com.drodobyte.friendstagram.domain.model.User
 import com.drodobyte.friendstagram.ui.common.TopAppBar
 
@@ -30,7 +32,7 @@ fun SnapshotScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Snapshot Details") },
+                title = { Text(stringResource(R.string.details)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -49,7 +51,7 @@ fun SnapshotScreen(
             // Followers List
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Followers",
+                    text = stringResource(R.string.followers),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
@@ -67,7 +69,7 @@ fun SnapshotScreen(
             // Followings List
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Following",
+                    text = stringResource(R.string.following),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
