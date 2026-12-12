@@ -146,12 +146,37 @@ fun DashboardScreen(
                 }
             }
 
+            var snapshotToDelete by remember { mutableStateOf<Snapshot?>(null) }
+
+            if (snapshotToDelete != null) {
+                AlertDialog(
+                    onDismissRequest = { snapshotToDelete = null },
+                    title = { Text(stringResource(R.string.delete_snapshot_title)) },
+                    text = { Text(stringResource(R.string.delete_snapshot_message)) },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                snapshotToDelete?.let { viewModel.delete(it) }
+                                snapshotToDelete = null
+                            }
+                        ) {
+                            Text(stringResource(R.string.confirm))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { snapshotToDelete = null }) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                    }
+                )
+            }
+
             SnapshotsCards(
                 modifier = Modifier.weight(1f),
                 snapshots = uiState.snapshots,
                 stats = uiState.stats,
                 onClick = onSnapshotClick,
-                onLongClick = { viewModel.delete(it)}
+                onLongClick = { snapshotToDelete = it }
             )
         }
     }
