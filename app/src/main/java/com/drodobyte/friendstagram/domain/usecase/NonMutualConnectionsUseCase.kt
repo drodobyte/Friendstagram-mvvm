@@ -1,8 +1,5 @@
 package com.drodobyte.friendstagram.domain.usecase
 
-import com.drodobyte.friendstagram.domain.model.Instagram.User
-import com.drodobyte.friendstagram.domain.model.Instagram.User.Followers
-import com.drodobyte.friendstagram.domain.model.Instagram.User.Following
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
 
 /**
@@ -11,11 +8,5 @@ import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
 class NonMutualConnectionsUseCase {
 
     operator fun invoke(snapshot: Snapshot) =
-        this(snapshot.user)
-
-    operator fun invoke(user: User) =
-        this(user.following, user.followers)
-
-    operator fun invoke(following: Following, followers: Followers) =
-        (following.toSet() - followers.toSet()).toList()
+        (snapshot.user.following.toSet() - snapshot.user.followers.toSet()).toList()
 }
