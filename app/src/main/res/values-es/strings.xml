@@ -13,4 +13,8 @@
     <string name="never">Nunca</string>
     <string name="details">Detalles</string>
 ≥    <string name="search_users">Busca usuarios…</string>
+    <string name="delete_snapshot_title">Borrar Toma</string>
+    <string name="delete_snapshot_message">¿Seguro que quieres borrar?</string>
+    <string name="confirm">Confirmar</string>
+    <string name="cancel">Cancelar</string>
 </resources>
