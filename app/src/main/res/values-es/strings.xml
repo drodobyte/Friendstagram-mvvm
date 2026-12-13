@@ -12,4 +12,5 @@
     <string name="dashboard">Panel de control</string>
     <string name="never">Nunca</string>
     <string name="details">Detalles</string>
+≥    <string name="search_users">Busca usuarios…</string>
 </resources>

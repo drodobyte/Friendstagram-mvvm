@@ -43,7 +43,7 @@ fun SnapshotScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isSearchMode) "Search" else "Snapshot Details") },
+                title = { Text(stringResource(R.string.details)) },
                 navigationIcon = {
                     IconButton(onClick = {
                         if (isSearchMode) {
@@ -78,7 +78,7 @@ fun SnapshotScreen(
                             onValueChange = { viewModel.onSearch(it) },
                             singleLine = true,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            placeholder = { Text("Search users...") },
+                            placeholder = { Text(stringResource(R.string.search_users)) },
                             trailingIcon = {
                                 IconButton(onClick = {
                                     isSearchMode = false
@@ -175,11 +175,6 @@ private fun User(
         Column(
             modifier = Modifier.padding(12.dp)
         ) {
-            Text(
-                text = user.name,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold
-            )
             Text(
                 text = user.id,
                 style = MaterialTheme.typography.bodySmall
