@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.drodobyte.friendstagram.R
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
 import com.drodobyte.friendstagram.ui.common.dateShort
+import com.drodobyte.friendstagram.ui.common.epochDay
 import com.drodobyte.friendstagram.ui.common.openInputStreams
 
 @Composable
@@ -31,6 +32,7 @@ fun DashboardScreen(
     var snackbarMessage by remember { mutableStateOf<String?>(null) }
 
     val uiState by viewModel.uiState.collectAsState()
+    val allowedDays = with(uiState.snapshots) { remember(size) { map { it.timestamp.epochDay } } }
 
     val successMessage = stringResource(R.string.imported_successfully)
     val errorMessage = stringResource(R.string.error_importing)
@@ -146,10 +148,14 @@ fun DashboardScreen(
                         }
                 }
             }
-
             var snapshotToDelete by remember { mutableStateOf<Snapshot?>(null) }
             var showDatePicker by remember { mutableStateOf(false) }
-            val datePickerState = rememberDatePickerState()
+            val datePickerState = rememberDatePickerState(
+                selectableDates = object : SelectableDates {
+                    override fun isSelectableDate(utcTimeMillis: Long) =
+                        utcTimeMillis.epochDay in allowedDays
+                }
+            )
 
             if (showDatePicker) {
                 DatePickerDialog(
