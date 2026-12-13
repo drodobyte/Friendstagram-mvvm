@@ -17,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.drodobyte.friendstagram.R
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
-import com.drodobyte.friendstagram.ui.common.dateShort
 import com.drodobyte.friendstagram.ui.common.epochDay
 import com.drodobyte.friendstagram.ui.common.openInputStreams
 
@@ -162,10 +161,10 @@ fun DashboardScreen(
                     onDismissRequest = { showDatePicker = false },
                     confirmButton = {
                         TextButton(onClick = {
-                            datePickerState.selectedDateMillis?.let {
-                                snackbarMessage = "Selected date: ${it.dateShort}"
-                            }
                             showDatePicker = false
+                            datePickerState.selectedDateMillis?.let {
+                                viewModel.dateSelected(it)
+                            }
                         }) {
                             Text("OK")
                         }
@@ -206,12 +205,11 @@ fun DashboardScreen(
             SnapshotsCards(
                 modifier = Modifier.weight(1f),
                 snapshots = uiState.snapshots,
+                selected = uiState.snapshotSelected,
                 stats = uiState.stats,
                 onClick = onSnapshotClick,
                 onLongClick = { snapshotToDelete = it },
-                onDateSelected = { timestamp ->
-                    showDatePicker = true
-                }
+                onDateSelected = { showDatePicker = true }
             )
         }
     }

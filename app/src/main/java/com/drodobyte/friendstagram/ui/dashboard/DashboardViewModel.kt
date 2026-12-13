@@ -9,6 +9,7 @@ import com.drodobyte.friendstagram.domain.usecase.AddSnapshotUseCase
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats
 import com.drodobyte.friendstagram.ui.common.dateLong
+import com.drodobyte.friendstagram.ui.common.epochDay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +18,8 @@ import java.io.InputStream
 
 data class DashboardUiState(
     private val instagram: Instagram? = null,
-    val stats: List<Stats> = listOf(Stats())
+    val stats: List<Stats> = listOf(Stats()),
+    val snapshotSelected: Snapshot? = null
 ) {
     val lastImport = instagram?.latest?.timestamp?.dateLong
     val newUnfollowers = stats[0].unfollowers.size
@@ -55,6 +57,15 @@ class DashboardViewModel(
         viewModelScope.launch {
             repository.delete(snapshot)
             updateInstagramState()
+        }
+    }
+
+    fun dateSelected(timestamp: Long) {
+        viewModelScope.launch {
+            val day = timestamp.epochDay
+            repository.get().snapshots.find { it.timestamp.epochDay == day }?.let {
+                _uiState.value = _uiState.value.copy(snapshotSelected = it)
+            }
         }
     }
 

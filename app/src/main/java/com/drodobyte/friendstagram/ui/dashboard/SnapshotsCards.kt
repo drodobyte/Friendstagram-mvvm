@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -39,17 +40,26 @@ import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.Down
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.None
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.Up
 import com.drodobyte.friendstagram.ui.common.dateShort
+import kotlinx.coroutines.launch
 
 @Composable
 fun SnapshotsCards(
     modifier: Modifier = Modifier,
     snapshots: Snapshots,
+    selected: Snapshot?,
     stats: List<Stats>,
     onClick: (Snapshot) -> Unit,
     onLongClick: (Snapshot) -> Unit,
     onDateSelected: (Long) -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { snapshots.size })
+    selected?.let {
+        LaunchedEffect(selected) {
+            snapshots.indexOf(selected).let { i ->
+                if (i >= 0) launch { pagerState.animateScrollToPage(i) }
+            }
+        }
+    }
 
     Column(
         modifier = modifier
