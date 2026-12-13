@@ -1,5 +1,6 @@
 package com.drodobyte.friendstagram.ui.dashboard
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,7 +46,8 @@ fun SnapshotsCards(
     snapshots: Snapshots,
     stats: List<Stats>,
     onClick: (Snapshot) -> Unit,
-    onLongClick: (Snapshot) -> Unit
+    onLongClick: (Snapshot) -> Unit,
+    onDateSelected: (Long) -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { snapshots.size })
 
@@ -72,7 +74,8 @@ fun SnapshotsCards(
                     total = snapshots.size,
                     stats = stats[page],
                     onClick = onClick,
-                    onLongClick = onLongClick
+                    onLongClick = onLongClick,
+                    onDateSelected = onDateSelected
                 )
             }
         }
@@ -87,6 +90,7 @@ private fun SnapshotCard(
     stats: Stats,
     onClick: (Snapshot) -> Unit,
     onLongClick: (Snapshot) -> Unit,
+    onDateSelected: (Long) -> Unit,
 ) {
     val user = snapshot.user
 
@@ -114,7 +118,8 @@ private fun SnapshotCard(
                     Text(
                         text = snapshot.timestamp.dateShort,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable { onDateSelected(snapshot.timestamp) }
                     )
                 }
 

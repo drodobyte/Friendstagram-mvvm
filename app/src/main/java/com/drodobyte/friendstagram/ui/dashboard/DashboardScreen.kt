@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.drodobyte.friendstagram.R
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
+import com.drodobyte.friendstagram.ui.common.dateShort
 import com.drodobyte.friendstagram.ui.common.openInputStreams
 
 @Composable
@@ -147,6 +148,31 @@ fun DashboardScreen(
             }
 
             var snapshotToDelete by remember { mutableStateOf<Snapshot?>(null) }
+            var showDatePicker by remember { mutableStateOf(false) }
+            val datePickerState = rememberDatePickerState()
+
+            if (showDatePicker) {
+                DatePickerDialog(
+                    onDismissRequest = { showDatePicker = false },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            datePickerState.selectedDateMillis?.let {
+                                snackbarMessage = "Selected date: ${it.dateShort}"
+                            }
+                            showDatePicker = false
+                        }) {
+                            Text("OK")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDatePicker = false }) {
+                            Text("Cancel")
+                        }
+                    }
+                ) {
+                    DatePicker(state = datePickerState)
+                }
+            }
 
             if (snapshotToDelete != null) {
                 AlertDialog(
@@ -176,7 +202,10 @@ fun DashboardScreen(
                 snapshots = uiState.snapshots,
                 stats = uiState.stats,
                 onClick = onSnapshotClick,
-                onLongClick = { snapshotToDelete = it }
+                onLongClick = { snapshotToDelete = it },
+                onDateSelected = { timestamp ->
+                    showDatePicker = true
+                }
             )
         }
     }
