@@ -156,24 +156,17 @@ fun DashboardScreen(
                 }
             )
 
+            LaunchedEffect(datePickerState.selectedDateMillis) {
+                datePickerState.selectedDateMillis?.let {
+                    showDatePicker = false
+                    viewModel.dateSelected(it)
+                }
+            }
+
             if (showDatePicker) {
                 DatePickerDialog(
                     onDismissRequest = { showDatePicker = false },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            showDatePicker = false
-                            datePickerState.selectedDateMillis?.let {
-                                viewModel.dateSelected(it)
-                            }
-                        }) {
-                            Text("OK")
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showDatePicker = false }) {
-                            Text("Cancel")
-                        }
-                    }
+                    confirmButton = {},
                 ) {
                     DatePicker(state = datePickerState)
                 }
