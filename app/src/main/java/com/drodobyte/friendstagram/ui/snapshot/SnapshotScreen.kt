@@ -178,8 +178,7 @@ private fun Users(
             buildList {
                 addAll(elements = lost)
                 addAll(elements = list)
-                filter { it.name.contains(other = filter, ignoreCase = true) }
-            }
+            }.filter { it.name.contains(other = filter, ignoreCase = true) }
     ) {
         User(it, it.what(gained = gained, lost = lost)) { onClick(it) }
     }
