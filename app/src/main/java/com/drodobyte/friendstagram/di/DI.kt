@@ -26,5 +26,10 @@ class DI(private val context: Context) {
         )
     }
 
-    val snapshotViewModel by lazy { SnapshotViewModel(repo) }
+    val snapshotViewModel by lazy {
+        SnapshotViewModel(
+            repo = repo,
+            useCase = StatsUseCase()
+        )
+    }
 }
