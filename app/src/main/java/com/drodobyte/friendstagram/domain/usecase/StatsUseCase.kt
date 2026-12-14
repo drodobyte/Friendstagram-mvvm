@@ -29,11 +29,11 @@ class StatsUseCase {
         val followings: List<User> = emptyList(),
         val nonMutual: List<User> = emptyList()
     ) {
-        val followersTrend = (followers.size - unfollowers.size).trend
-        val followingsTrend = (followings.size - unfollowing.size).trend
+        val followersTrend = trend(gained = followers, lost = unfollowers)
+        val followingsTrend = trend(gained = followings, lost = unfollowing)
 
         enum class Trend {
-            Up, Down, None
+            Up, Down, Both, None
         }
     }
 

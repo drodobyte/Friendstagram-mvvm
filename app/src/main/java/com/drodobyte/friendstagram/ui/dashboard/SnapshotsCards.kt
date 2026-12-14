@@ -36,6 +36,7 @@ import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshots
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend
+import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.Both
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.Down
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.None
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.Up
@@ -189,7 +190,7 @@ private fun Trend(anchor: Trend, trend: Trend) =
         modifier = Modifier.height(32.dp),
         contentAlignment = Alignment.Center
     ) {
-        if (anchor == trend)
+        if (anchor == trend || trend == Both)
             Surface(
                 color = MaterialTheme.colorScheme.tertiaryContainer,
                 contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -197,7 +198,7 @@ private fun Trend(anchor: Trend, trend: Trend) =
                 modifier = Modifier.size(48.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(imageVector = trend.icon, contentDescription = null)
+                    Icon(imageVector = anchor.icon, contentDescription = null)
                 }
             }
     }

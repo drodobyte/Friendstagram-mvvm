@@ -2,6 +2,8 @@ package com.drodobyte.friendstagram.domain.usecase
 
 import com.drodobyte.friendstagram.domain.model.Instagram
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
+import com.drodobyte.friendstagram.domain.model.User
+import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.Both
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.Down
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.None
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats.Trend.Up
@@ -29,9 +31,9 @@ internal val newFollowings = NewFollowingsUseCase()
 internal val newUnfollowing = NewUnfollowingUseCase()
 internal val nonMutual = NonMutualConnectionsUseCase()
 
-internal val Int.trend
-    get() = when {
-        this > 0 -> Up
-        this < 0 -> Down
-        else -> None
-    }
+internal fun trend(gained: List<User>, lost: List<User>) = when {
+    gained.isNotEmpty() && lost.isNotEmpty() -> Both
+    gained.isNotEmpty() -> Up
+    lost.isNotEmpty() -> Down
+    else -> None
+}
