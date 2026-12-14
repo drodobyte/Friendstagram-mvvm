@@ -22,6 +22,7 @@ class DI(private val context: Context) {
 
     fun snapshotViewModel() =
         SnapshotViewModel(
-            repo = repo
+            repo = repo,
+            useCase = StatsUseCase()
         )
 }

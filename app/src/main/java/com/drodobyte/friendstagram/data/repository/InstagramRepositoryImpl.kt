@@ -4,6 +4,7 @@ import com.drodobyte.friendstagram.data.local.dao.InstagramDao
 import com.drodobyte.friendstagram.data.local.entities.InstagramEntity
 import com.drodobyte.friendstagram.domain.model.Instagram
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
+import com.drodobyte.friendstagram.domain.usecase.sorted
 
 class InstagramRepositoryImpl(
     private val dao: InstagramDao
@@ -22,7 +23,7 @@ class InstagramRepositoryImpl(
         replace(buildList {
             add(snapshot)
             addAll(get().snapshots)
-            sortedByDescending { it.timestamp }
+            sorted
         })
 
     override suspend fun delete(snapshot: Snapshot) =

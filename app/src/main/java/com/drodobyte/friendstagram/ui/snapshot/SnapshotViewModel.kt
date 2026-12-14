@@ -6,6 +6,8 @@ import com.drodobyte.friendstagram.data.repository.InstagramRepository
 import com.drodobyte.friendstagram.domain.model.Instagram
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
 import com.drodobyte.friendstagram.domain.model.User
+import com.drodobyte.friendstagram.domain.usecase.StatsUseCase
+import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,6 +15,7 @@ import kotlinx.coroutines.launch
 
 data class SnapshotUiState(
     val snapshot: Snapshot? = null,
+    val stats: Stats? = null,
     val isLoading: Boolean = false,
     val url: String? = null,
     val query: String = "",
@@ -21,6 +24,7 @@ data class SnapshotUiState(
 
 class SnapshotViewModel(
     private val repo: InstagramRepository,
+    private val useCase: StatsUseCase
 ) : ViewModel() {
 
     private val state = MutableStateFlow(SnapshotUiState())
@@ -31,7 +35,8 @@ class SnapshotViewModel(
             state.value = state.value.copy(isLoading = true)
             try {
                 repo.snapshot(timestamp)?.let {
-                    state.value = state.value.copy(snapshot = it, isLoading = false)
+                    val stats = useCase(repo.get(), it)
+                    state.value = state.value.copy(snapshot = it, stats = stats, isLoading = false)
                 } ?: {
                     state.value = state.value.copy(error = "Snapshot not found", isLoading = false)
                 }

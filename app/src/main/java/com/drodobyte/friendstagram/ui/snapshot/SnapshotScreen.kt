@@ -13,14 +13,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.drodobyte.friendstagram.R
+import com.drodobyte.friendstagram.domain.model.Instagram
 import com.drodobyte.friendstagram.domain.model.User
 import com.drodobyte.friendstagram.ui.common.TopAppBar
+import kotlin.reflect.KFunction1
 
 @Composable
 fun SnapshotScreen(
@@ -31,7 +33,7 @@ fun SnapshotScreen(
     val state by viewModel.uiState.collectAsState()
     var isSearchMode by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(id) {
         viewModel.loadSnapshot(id)
     }
 
@@ -105,6 +107,8 @@ fun SnapshotScreen(
             }
         }
     ) { paddingValues ->
+        if (state.snapshot == null || state.stats == null) return@Scaffold
+
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -112,73 +116,120 @@ fun SnapshotScreen(
                 .padding(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Followers List
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.followers),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(bottom = 8.dp)
+            with(state) {
+                UsersColumn(
+                    header = R.string.followers,
+                    users = snapshot!!.user.followers,
+                    gained = stats!!.followers,
+                    lost = stats.unfollowers,
+                    filter = query,
+                    onClick = viewModel::clicked
                 )
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    contentPadding = PaddingValues(bottom = 16.dp)
-                ) {
-                    items(
-                        items = state.snapshot?.user?.followers?.filter {
-                            it.name.contains(state.query, ignoreCase = true)
-                        } ?: emptyList()
-                    ) { user ->
-                        User(user) { viewModel.clicked(user) }
-                    }
-                }
-            }
-
-            // Followings List
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.following),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                UsersColumn(
+                    header = R.string.following,
+                    users = snapshot.user.following,
+                    gained = emptyList(),
+                    lost = emptyList(),
+                    filter = query,
+                    onClick = viewModel::clicked
                 )
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    contentPadding = PaddingValues(bottom = 16.dp)
-                ) {
-                    items(
-                        items = state.snapshot?.user?.following?.filter {
-                            it.name.contains(state.query, ignoreCase = true)
-                        } ?: emptyList()
-                    ) { user ->
-                        User(user) { viewModel.clicked(user) }
-                    }
-                }
             }
         }
     }
 }
 
 @Composable
-private fun User(
-    user: User,
-    onClick: () -> Unit
+private fun RowScope.UsersColumn(
+    header: Int,
+    users: Instagram.User.Followers,
+    gained: List<User>,
+    lost: List<User>,
+    filter: String,
+    onClick: KFunction1<User, Unit>
+) = Column(modifier = Modifier.weight(1f)) {
+    Text(
+        text = stringResource(header),
+        style = MaterialTheme.typography.titleLarge,
+        modifier = Modifier.padding(bottom = 8.dp)
+    )
+    Users(
+        list = users,
+        gained = gained,
+        lost = lost,
+        filter = filter,
+        onClick = onClick
+    )
+}
+
+@Composable
+private fun Users(
+    list: Instagram.User.Followers,
+    gained: List<User>,
+    lost: List<User>,
+    filter: String,
+    onClick: (User) -> Unit
+) = LazyColumn(
+    modifier = Modifier.fillMaxSize(),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+    contentPadding = PaddingValues(bottom = 16.dp)
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+    items(
+        items =
+            buildList {
+                addAll(elements = lost)
+                addAll(elements = list)
+                filter { it.name.contains(other = filter, ignoreCase = true) }
+            }
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp)
-        ) {
-            Text(
-                text = user.id,
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
+        User(it, it.what(gained = gained, lost = lost)) { onClick(it) }
     }
 }
+
+private fun User.what(
+    gained: List<User>,
+    lost: List<User>
+) = when (this) {
+    in gained -> What.Gained
+    in lost -> What.Lost
+    else -> What.Else
+}
+
+@Composable
+private fun User(
+    user: User,
+    what: What,
+    onClick: () -> Unit
+) = Card(
+    modifier = Modifier
+        .fillMaxWidth()
+        .clickable { onClick() },
+    colors = CardDefaults.cardColors(
+        containerColor = what.color
+    )
+) {
+    Column(
+        modifier = Modifier.padding(12.dp)
+    ) {
+        Text(
+            text = user.id,
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
+}
+
+private enum class What { Gained, Lost, NonMutual, Else }
+
+private val What.color
+    @Composable
+    get() = when (this) {
+        What.Gained -> baseColor().greenish
+        What.Lost -> baseColor().reddish
+        What.NonMutual -> baseColor().orangeish
+        What.Else -> baseColor()
+    }
+
+@Composable
+private fun baseColor() = MaterialTheme.colorScheme.surfaceVariant
+private val Color.reddish get() = copy(red = red + 0.1f)
+private val Color.greenish get() = copy(green = green + 0.1f)
+private val Color.orangeish get() = copy(blue = blue + 0.1f)
