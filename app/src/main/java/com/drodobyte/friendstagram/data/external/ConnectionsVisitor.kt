@@ -6,6 +6,8 @@ import androidx.documentfile.provider.DocumentFile
 import java.io.InputStream
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Date
 
 class ConnectionsVisitor(private val context: Context) {
 
@@ -14,7 +16,8 @@ class ConnectionsVisitor(private val context: Context) {
      */
     suspend fun visit(
         rootUri: Uri,
-        collect: suspend (followers: InputStream, following: InputStream, date: LocalDate) -> Unit
+        dateBasedOnDirName: Boolean = true,
+        collect: suspend (followers: InputStream, following: InputStream, date: Long) -> Unit
     ) =
         (DocumentFile.fromTreeUri(context, rootUri)?.let { doc ->
             buildList {
@@ -23,11 +26,15 @@ class ConnectionsVisitor(private val context: Context) {
                     target = setOf("followers_1.json", "following.json"),
                     result = this
                 )
-            }.groupBy { it.localDate }
+            }.groupBy { it.getLocalDate(dateBasedOnDirName) }
         } ?: emptyMap()
             ).entries.forEach { (date, uris) ->
                 uris.windowed(2, 2).forEach {
-                    collect(it[0].stream, it[1].stream, date)
+                    collect(
+                        it[0].stream,
+                        it[1].stream,
+                        date.atStartOfDay().atZone(ZoneId.of("UTC")).toInstant().toEpochMilli()
+                    )
                 }
             }
 
@@ -46,13 +53,22 @@ class ConnectionsVisitor(private val context: Context) {
             }
     }
 
-    private val DocumentFile.localDate
-        get() = runCatching {
-            java.util.Date(lastModified())
+    private fun DocumentFile.getLocalDate(dateBasedOnDirName: Boolean) = runCatching {
+        if (dateBasedOnDirName) {
+            var doc = this
+            while (!(doc.name ?: "").startsWith("meta-") && parentFile != null) {
+                doc = doc.parentFile!!
+            }
+            LocalDate.parse(
+                doc.name?.replace("meta-", "") ?: "",
+                DateTimeFormatter.ofPattern("uuuu-MMM-dd-hh-mm-ss")
+            )
+        } else
+            Date(lastModified())
                 .toInstant()
                 .atZone(ZoneId.systemDefault())
                 .toLocalDate()
-        }.getOrDefault(LocalDate.now())
+    }.getOrDefault(LocalDate.now())
 
     private val DocumentFile.stream get() = context.contentResolver.openInputStream(uri)!!
 }

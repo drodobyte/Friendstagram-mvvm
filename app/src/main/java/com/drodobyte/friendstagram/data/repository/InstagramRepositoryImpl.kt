@@ -13,7 +13,7 @@ class InstagramRepositoryImpl(
         dao.get()?.instagram ?: Instagram.New.also { replace(it) }
 
     override suspend fun replace(instagram: Instagram) =
-        dao.replace(InstagramEntity(instagram = instagram))
+        dao.replace(InstagramEntity(instagram = instagram.copy(snapshots = instagram.snapshots.sorted)))
 
     override suspend fun snapshot(timestamp: Long) =
         get().snapshots.find { it.timestamp == timestamp }
@@ -22,7 +22,7 @@ class InstagramRepositoryImpl(
         replace(buildList {
             add(snapshot)
             addAll(get().snapshots)
-            sortedByDescending { it.timestamp }
+            sorted
         })
 
     override suspend fun delete(snapshot: Snapshot) =
@@ -33,4 +33,6 @@ class InstagramRepositoryImpl(
 
     private suspend fun replace(snapshots: List<Snapshot>) =
         replace(Instagram(snapshots))
+
+    private val List<Snapshot>.sorted get() = sortedByDescending { it.timestamp }
 }

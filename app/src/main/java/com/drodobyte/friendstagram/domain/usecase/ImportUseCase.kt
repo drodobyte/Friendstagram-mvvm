@@ -22,7 +22,7 @@ class ImportUseCase(
                 val user = repo.get().me ?: User.New
 
                 buildList {
-                    visitor.visit(rootDir) { s1, s2, _ ->
+                    visitor.visit(rootDir) { s1, s2, date ->
                         val r1 = parser.relationships(s1)
                         val r2 = parser.relationships(s2)
                         val followersNow = r1["followers"]!! + r2["followers"]!!
@@ -30,7 +30,7 @@ class ImportUseCase(
 
                         add(
                             Snapshot(
-                                timestamp = System.currentTimeMillis(),
+                                timestamp = date,
                                 user = user.copy(
                                     followers = followersNow,
                                     following = followingNow
