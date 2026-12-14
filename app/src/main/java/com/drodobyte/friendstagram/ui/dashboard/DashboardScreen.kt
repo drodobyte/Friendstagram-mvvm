@@ -55,6 +55,16 @@ fun DashboardScreen(
     val uiState by viewModel.uiState.collectAsState()
     val allowedDays = with(uiState.snapshots) { remember(size) { map { it.timestamp.epochDay } } }
 
+    val graphPoints = remember(uiState.snapshots) {
+        uiState.snapshots.map { snapshot ->
+            GraphPoint(
+                timestamp = snapshot.timestamp,
+                followersCount = snapshot.user.followers.size,
+                followingCount = snapshot.user.following.size
+            )
+        }
+    }
+
     LaunchedEffect(Unit) {
         viewModel.loadInstagram()
     }
@@ -145,6 +155,10 @@ fun DashboardScreen(
                         }
                 }
             }
+            Graph(
+                points = graphPoints,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+            )
             var snapshotToDelete by remember { mutableStateOf<Snapshot?>(null) }
             var showDatePicker by remember { mutableStateOf(false) }
             val datePickerState = rememberDatePickerState(
