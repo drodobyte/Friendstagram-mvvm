@@ -122,6 +122,7 @@ fun SnapshotScreen(
                     users = snapshot!!.user.followers,
                     gained = stats!!.followers,
                     lost = stats.unfollowers,
+                    nonMutual = emptyList(),
                     filter = query,
                     onClick = viewModel::clicked
                 )
@@ -130,6 +131,7 @@ fun SnapshotScreen(
                     users = snapshot.user.following,
                     gained = emptyList(),
                     lost = emptyList(),
+                    nonMutual = stats.nonMutual,
                     filter = query,
                     onClick = viewModel::clicked
                 )
@@ -144,6 +146,7 @@ private fun RowScope.UsersColumn(
     users: Instagram.User.Followers,
     gained: List<User>,
     lost: List<User>,
+    nonMutual: List<User>,
     filter: String,
     onClick: KFunction1<User, Unit>
 ) = Column(modifier = Modifier.weight(1f)) {
@@ -156,6 +159,7 @@ private fun RowScope.UsersColumn(
         list = users,
         gained = gained,
         lost = lost,
+        nonMutual = nonMutual,
         filter = filter,
         onClick = onClick
     )
@@ -166,6 +170,7 @@ private fun Users(
     list: Instagram.User.Followers,
     gained: List<User>,
     lost: List<User>,
+    nonMutual: List<User>,
     filter: String,
     onClick: (User) -> Unit
 ) = LazyColumn(
@@ -178,19 +183,20 @@ private fun Users(
             buildList {
                 addAll(elements = lost)
                 addAll(elements = list)
-                filter { it.name.contains(other = filter, ignoreCase = true) }
-            }
+            }.filter { it.name.contains(other = filter, ignoreCase = true) }
     ) {
-        User(it, it.what(gained = gained, lost = lost)) { onClick(it) }
+        User(it, it.what(gained = gained, lost = lost, nonMutual = nonMutual)) { onClick(it) }
     }
 }
 
 private fun User.what(
     gained: List<User>,
-    lost: List<User>
+    lost: List<User>,
+    nonMutual: List<User>
 ) = when (this) {
     in gained -> What.Gained
     in lost -> What.Lost
+    in nonMutual -> What.NonMutual
     else -> What.Else
 }
 
@@ -232,4 +238,4 @@ private val What.color
 private fun baseColor() = MaterialTheme.colorScheme.surfaceVariant
 private val Color.reddish get() = copy(red = red + 0.1f)
 private val Color.greenish get() = copy(green = green + 0.1f)
-private val Color.orangeish get() = copy(blue = blue + 0.1f)
+private val Color.orangeish get() = copy(green = green + 0.1f, red = red + 0.2f)
