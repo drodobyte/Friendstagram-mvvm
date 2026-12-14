@@ -8,11 +8,10 @@
     <string name="unfollowers_found">Seguidores perdidos: %1$d</string>
     <string name="followers_found">Seguidores ganados: %1$d</string>
     <string name="non_mutual_found">No mutuos: %1$d</string>
-    <string name="two_files_only">Selecciona 2 archivos</string>
     <string name="dashboard">Panel de control</string>
     <string name="never">Nunca</string>
     <string name="details">Detalles</string>
-≥    <string name="search_users">Busca usuarios…</string>
+    <string name="search_users">Busca usuarios…</string>
     <string name="delete_snapshot_title">Borrar Toma</string>
     <string name="delete_snapshot_message">¿Seguro que quieres borrar?</string>
     <string name="confirm">Confirmar</string>

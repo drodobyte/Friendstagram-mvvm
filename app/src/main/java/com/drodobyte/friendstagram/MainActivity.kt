@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation3.ui.NavDisplay
 import com.drodobyte.friendstagram.di.DI
+import com.drodobyte.friendstagram.ui.common.requestDirSelection
 import com.drodobyte.friendstagram.ui.dashboard.DashboardScreen
 import com.drodobyte.friendstagram.ui.dashboard.DashboardViewModel
 import com.drodobyte.friendstagram.ui.navigation.DashboardKey
@@ -30,6 +31,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        val launcher = requestDirSelection { dir -> di.dashboardViewModel.import(dir) }
+
         setContent {
             FriendstagramTheme {
                 Surface(
@@ -37,8 +40,9 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     InstagramApp(
-                        di.dashboardViewModel(),
-                        di.snapshotViewModel()
+                        dashboardViewModel = di.dashboardViewModel,
+                        snapshotViewModel = di.snapshotViewModel,
+                        onImport = { launcher.launch(null) },
                     )
                 }
             }
@@ -49,7 +53,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun InstagramApp(
     dashboardViewModel: DashboardViewModel,
-    snapshotViewModel: SnapshotViewModel
+    snapshotViewModel: SnapshotViewModel,
+    onImport: () -> Unit,
 ) {
     val startRoute = DashboardKey
     val topLevelRoutes = setOf(DashboardKey)
@@ -65,7 +70,8 @@ fun InstagramApp(
             is DashboardKey -> {
                 DashboardScreen(
                     viewModel = dashboardViewModel,
-                    onSnapshotClick = { nav.navigate(SnapshotKey(it.timestamp)) }
+                    onSnapshotClick = { nav.navigate(SnapshotKey(it.timestamp)) },
+                    onImport = onImport
                 )
             }
 

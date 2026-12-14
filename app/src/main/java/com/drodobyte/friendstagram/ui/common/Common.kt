@@ -1,11 +1,12 @@
 package com.drodobyte.friendstagram.ui.common
 
-import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import java.io.InputStream
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -27,11 +28,16 @@ fun TopAppBar(
     )
 }
 
-fun <T> Context.openInputStreams(uri1: Uri, uri2: Uri, opened: (InputStream?, InputStream?) -> T) =
-    opened(
-        runCatching { contentResolver.openInputStream(uri1) }.getOrNull(),
-        runCatching { contentResolver.openInputStream(uri2) }.getOrNull()
-    )
+fun ComponentActivity.requestDirSelection(request: (dir: Uri) -> Unit) =
+    registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        uri?.let {
+            contentResolver.takePersistableUriPermission(
+                it,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            )
+            request(it)
+        }
+    }
 
 val Long.dateLong get() = format("MMM d, yyyy, h:mm a")
 val Long.dateShort get() = format("MMM d, yyyy")
