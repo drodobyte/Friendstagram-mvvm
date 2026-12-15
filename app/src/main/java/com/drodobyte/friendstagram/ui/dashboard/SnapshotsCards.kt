@@ -51,7 +51,8 @@ fun SnapshotsCards(
     stats: List<Stats>,
     onClick: (Snapshot) -> Unit,
     onLongClick: (Snapshot) -> Unit,
-    onDateSelected: (Long) -> Unit
+    onDateSelected: (Long) -> Unit,
+    onPage: (Int) -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { snapshots.size })
     selected?.let {
@@ -79,6 +80,9 @@ fun SnapshotsCards(
                 modifier = Modifier.fillMaxSize(),
                 pageSpacing = 32.dp
             ) { page ->
+                LaunchedEffect(pagerState.settledPage) {
+                    onPage(pagerState.settledPage)
+                }
                 SnapshotCard(
                     snapshot = snapshots[page],
                     index = page + 1,

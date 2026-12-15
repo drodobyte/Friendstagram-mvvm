@@ -55,6 +55,7 @@ fun DashboardScreen(
     val uiState by viewModel.uiState.collectAsState()
     val allowedDays = with(uiState.snapshots) { remember(size) { map { it.timestamp.epochDay } } }
 
+    var selectedTimeline by remember { mutableStateOf(uiState.snapshotSelected?.timestamp) }
     val graphPoints = remember(uiState.snapshots) {
         uiState.snapshots.map { snapshot ->
             GraphPoint(
@@ -157,9 +158,11 @@ fun DashboardScreen(
             }
             FollowersFollowingGraph(
                 points = graphPoints,
-                selectedTimestamp = uiState.snapshotSelected?.timestamp,
+                selectedTimestamp = selectedTimeline,
                 onGraphClick = { timestamp -> viewModel.dateSelected(timestamp) },
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
             )
             var snapshotToDelete by remember { mutableStateOf<Snapshot?>(null) }
             var showDatePicker by remember { mutableStateOf(false) }
@@ -216,8 +219,8 @@ fun DashboardScreen(
                 stats = uiState.stats,
                 onClick = onSnapshotClick,
                 onLongClick = { snapshotToDelete = it },
-                onDateSelected = { showDatePicker = true }
-            )
+                onDateSelected = { showDatePicker = true },
+                onPage = { selectedTimeline = uiState.snapshots[it].timestamp })
         }
     }
 }
