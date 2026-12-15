@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 
@@ -19,6 +21,7 @@ data class GraphPoint(
 @Composable
 fun Graph(
     points: List<GraphPoint>,
+    selectedTimestamp: Long? = null,
     modifier: Modifier = Modifier
 ) {
     if (points.size < 2) return
@@ -88,5 +91,20 @@ fun Graph(
             color = colorFollowing,
             style = Stroke(width = 4.dp.toPx())
         )
+
+        selectedTimestamp?.let { timestamp ->
+            if (timestamp in minTimestamp..maxTimestamp) {
+                val x = getX(timestamp)
+                drawLine(
+                    color = colorFollowers.copy(alpha = 0.3f),
+                    start = Offset(x, 0f),
+                    end = Offset(x, height),
+                    strokeWidth = 2.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(
+                        floatArrayOf(10f, 10f), 0f
+                    )
+                )
+            }
+        }
     }
 }

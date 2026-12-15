@@ -157,6 +157,7 @@ fun DashboardScreen(
             }
             Graph(
                 points = graphPoints,
+                selectedTimestamp = uiState.snapshotSelected?.timestamp,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
             )
             var snapshotToDelete by remember { mutableStateOf<Snapshot?>(null) }
