@@ -45,6 +45,7 @@ fun FollowersFollowingGraph(
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
+                .scale(-1f, 1f)
                 .pointerInput(points, widthPx) {
                     detectTapGestures { offset ->
                         val x = offset.x
