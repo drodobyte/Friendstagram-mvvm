@@ -155,9 +155,10 @@ fun DashboardScreen(
                         }
                 }
             }
-            Graph(
+            FollowersFollowingGraph(
                 points = graphPoints,
                 selectedTimestamp = uiState.snapshotSelected?.timestamp,
+                onGraphClick = { timestamp -> viewModel.dateSelected(timestamp) },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
             )
             var snapshotToDelete by remember { mutableStateOf<Snapshot?>(null) }
