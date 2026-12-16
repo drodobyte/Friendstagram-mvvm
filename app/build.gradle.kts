@@ -76,6 +76,7 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.retrofit)
     implementation(libs.androidx.documentfile)
+    implementation(libs.androidx.fragment.ktx) // for document file bug
     testImplementation(libs.androidx.core)
     testImplementation(libs.androidx.junit)
     testImplementation(libs.junit)
