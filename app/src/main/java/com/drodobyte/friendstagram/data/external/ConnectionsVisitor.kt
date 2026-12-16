@@ -62,7 +62,7 @@ class ConnectionsVisitor(private val context: Context) {
             }
             LocalDate.parse(
                 doc.name?.replace("meta-", "") ?: "",
-                DateTimeFormatter.ofPattern("uuuu-MMM-dd-hh-mm-ss")
+                DateTimeFormatter.ofPattern("uuuu-MMM-dd-hh-mm-ss", Locale.ENGLISH)
             )
         } else
             Date(lastModified())
