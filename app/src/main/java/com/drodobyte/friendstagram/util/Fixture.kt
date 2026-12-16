@@ -2,7 +2,6 @@ package com.drodobyte.friendstagram.util
 
 import com.drodobyte.friendstagram.domain.model.Instagram
 import com.drodobyte.friendstagram.domain.model.Instagram.User
-import com.drodobyte.friendstagram.domain.model.User as BaseUser
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
 
 object Fixture {
