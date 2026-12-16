@@ -8,6 +8,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
+import java.util.Locale
 
 class ConnectionsVisitor(private val context: Context) {
 
@@ -61,7 +62,7 @@ class ConnectionsVisitor(private val context: Context) {
             }
             LocalDate.parse(
                 doc.name?.replace("meta-", "") ?: "",
-                DateTimeFormatter.ofPattern("uuuu-MMM-dd-hh-mm-ss")
+                DateTimeFormatter.ofPattern("uuuu-MMM-dd-hh-mm-ss", Locale.ENGLISH)
             )
         } else
             Date(lastModified())

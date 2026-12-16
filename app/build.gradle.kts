@@ -15,6 +15,7 @@ android {
         applicationId = "com.drodobyte.friendstagram"
         minSdk = 37
         targetSdk = 37
+        compileSdkMinor = 2
         versionCode = 1
         versionName = "1.0"
 

@@ -5,7 +5,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.drodobyte.friendstagram.data.local.entities.InstagramEntity
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface InstagramDao {
