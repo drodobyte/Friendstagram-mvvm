@@ -1,6 +1,7 @@
 package com.drodobyte.friendstagram.ui.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.FloatingActionButton
@@ -100,127 +102,141 @@ fun DashboardScreen(
                 text = stringResource(R.string.dashboard),
                 style = MaterialTheme.typography.headlineLarge
             )
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = modifier,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.DateRange, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(
-                                R.string.last_import,
-                                uiState.lastImport ?: stringResource(R.string.never)
-                            )
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.DateRange, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(
+                                        R.string.last_import,
+                                        uiState.lastImport ?: stringResource(R.string.never)
+                                    )
+                                )
+                            }
+                            if (uiState.newUnfollowers != 0)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = stringResource(
+                                            R.string.unfollowers_found,
+                                            uiState.newUnfollowers
+                                        )
+                                    )
+                                }
+                            if (uiState.newFollowers != 0)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = stringResource(
+                                            R.string.followers_found,
+                                            uiState.newFollowers
+                                        )
+                                    )
+                                }
+                            if (uiState.nonMutual != 0)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = stringResource(
+                                            R.string.non_mutual_found,
+                                            uiState.nonMutual
+                                        )
+                                    )
+                                }
+                        }
+                    }
+                    FollowersFollowingGraph(
+                        points = graphPoints,
+                        selectedTimestamp = selectedTimeline,
+                        onGraphClick = { timestamp -> viewModel.dateSelected(timestamp) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                    )
+                    var snapshotToDelete by remember { mutableStateOf<Snapshot?>(null) }
+                    var showDatePicker by remember { mutableStateOf(false) }
+                    val datePickerState = rememberDatePickerState(
+                        selectableDates = object : SelectableDates {
+                            override fun isSelectableDate(utcTimeMillis: Long) =
+                                utcTimeMillis.epochDay in allowedDays
+                        }
+                    )
+
+                    LaunchedEffect(datePickerState.selectedDateMillis) {
+                        datePickerState.selectedDateMillis?.let {
+                            showDatePicker = false
+                            viewModel.dateSelected(it)
+                        }
+                    }
+
+                    if (showDatePicker) {
+                        DatePickerDialog(
+                            onDismissRequest = { showDatePicker = false },
+                            confirmButton = {},
+                        ) {
+                            DatePicker(state = datePickerState)
+                        }
+                    }
+
+                    if (snapshotToDelete != null) {
+                        AlertDialog(
+                            onDismissRequest = { snapshotToDelete = null },
+                            title = { Text(stringResource(R.string.delete_snapshot_title)) },
+                            text = { Text(stringResource(R.string.delete_snapshot_message)) },
+                            confirmButton = {
+                                TextButton(
+                                    onClick = {
+                                        snapshotToDelete?.let { viewModel.delete(it) }
+                                        snapshotToDelete = null
+                                    }
+                                ) {
+                                    Text(stringResource(R.string.confirm))
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { snapshotToDelete = null }) {
+                                    Text(stringResource(R.string.cancel))
+                                }
+                            }
                         )
                     }
-                    if (uiState.newUnfollowers != 0)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(
-                                    R.string.unfollowers_found,
-                                    uiState.newUnfollowers
-                                )
-                            )
-                        }
-                    if (uiState.newFollowers != 0)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(
-                                    R.string.followers_found,
-                                    uiState.newFollowers
-                                )
-                            )
-                        }
-                    if (uiState.nonMutual != 0)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(
-                                    R.string.non_mutual_found,
-                                    uiState.nonMutual
-                                )
-                            )
-                        }
+                    SnapshotsCards(
+                        modifier = Modifier.weight(1f),
+                        snapshots = uiState.snapshots,
+                        selected = uiState.snapshotSelected,
+                        stats = uiState.stats,
+                        onClick = onSnapshotClick,
+                        onLongClick = { snapshotToDelete = it },
+                        onDateSelected = { showDatePicker = true },
+                        onPage = { selectedTimeline = uiState.snapshots[it].timestamp })
+                }
+                if (uiState.isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center)
+                    )
                 }
             }
-            FollowersFollowingGraph(
-                points = graphPoints,
-                selectedTimestamp = selectedTimeline,
-                onGraphClick = { timestamp -> viewModel.dateSelected(timestamp) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-            )
-            var snapshotToDelete by remember { mutableStateOf<Snapshot?>(null) }
-            var showDatePicker by remember { mutableStateOf(false) }
-            val datePickerState = rememberDatePickerState(
-                selectableDates = object : SelectableDates {
-                    override fun isSelectableDate(utcTimeMillis: Long) =
-                        utcTimeMillis.epochDay in allowedDays
-                }
-            )
-
-            LaunchedEffect(datePickerState.selectedDateMillis) {
-                datePickerState.selectedDateMillis?.let {
-                    showDatePicker = false
-                    viewModel.dateSelected(it)
-                }
-            }
-
-            if (showDatePicker) {
-                DatePickerDialog(
-                    onDismissRequest = { showDatePicker = false },
-                    confirmButton = {},
-                ) {
-                    DatePicker(state = datePickerState)
-                }
-            }
-
-            if (snapshotToDelete != null) {
-                AlertDialog(
-                    onDismissRequest = { snapshotToDelete = null },
-                    title = { Text(stringResource(R.string.delete_snapshot_title)) },
-                    text = { Text(stringResource(R.string.delete_snapshot_message)) },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                snapshotToDelete?.let { viewModel.delete(it) }
-                                snapshotToDelete = null
-                            }
-                        ) {
-                            Text(stringResource(R.string.confirm))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { snapshotToDelete = null }) {
-                            Text(stringResource(R.string.cancel))
-                        }
-                    }
-                )
-            }
-
-            SnapshotsCards(
-                modifier = Modifier.weight(1f),
-                snapshots = uiState.snapshots,
-                selected = uiState.snapshotSelected,
-                stats = uiState.stats,
-                onClick = onSnapshotClick,
-                onLongClick = { snapshotToDelete = it },
-                onDateSelected = { showDatePicker = true },
-                onPage = { selectedTimeline = uiState.snapshots[it].timestamp })
         }
     }
 }

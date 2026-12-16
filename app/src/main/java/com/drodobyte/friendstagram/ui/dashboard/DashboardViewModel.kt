@@ -17,7 +17,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 data class DashboardUiState(
-    private val instagram: Instagram? = null,
+    val isLoading: Boolean = false,
+    val instagram: Instagram? = null,
     val stats: List<Stats> = listOf(Stats()),
     val snapshotSelected: Snapshot? = null
 ) {
@@ -38,21 +39,27 @@ class DashboardViewModel(
 
     fun loadInstagram() {
         viewModelScope.launch {
-            updateInstagramState()
+            loading {
+                updateInstagramState()
+            }
         }
     }
 
     fun import(rootDir: Uri) {
         viewModelScope.launch {
-            addSnapshot(rootDir)
-            updateInstagramState()
+            loading {
+                addSnapshot(rootDir)
+                updateInstagramState()
+            }
         }
     }
 
     fun delete(snapshot: Snapshot) {
         viewModelScope.launch {
-            repository.delete(snapshot)
-            updateInstagramState()
+            loading {
+                repository.delete(snapshot)
+                updateInstagramState()
+            }
         }
     }
 
@@ -68,6 +75,15 @@ class DashboardViewModel(
     private suspend fun updateInstagramState() {
         val instagram = repository.get()
         val stats = stats(instagram)
-        _uiState.value = DashboardUiState(instagram, stats)
+        _uiState.value = _uiState.value.copy(
+            instagram = instagram,
+            stats = stats
+        )
+    }
+
+    private suspend fun loading(what: suspend () -> Unit) {
+        _uiState.value = _uiState.value.copy(isLoading = true)
+        what()
+        _uiState.value = _uiState.value.copy(isLoading = false)
     }
 }
