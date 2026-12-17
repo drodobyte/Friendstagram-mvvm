@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Import Directory Journey">
+    <description xml:space="preserve">This journey tests the directory import workflow: selecting a directory, verifying the loading state, and ensuring snapshots are displayed in the dashboard upon completion.</description>
+    <actions xml:space="preserve">
+        <action>Tap the import floating action button.</action>
+        <action>Select a valid directory containing Instagram data via the system directory picker</action>
+        <action>Confirm that a loading indicator is displayed while the data is being parsed and imported</action>
+        <action>Once the loading finishes, confirm that the new snapshots are visible in the dashboard's snapshot cards</action>
+    </actions>
+</journey>
