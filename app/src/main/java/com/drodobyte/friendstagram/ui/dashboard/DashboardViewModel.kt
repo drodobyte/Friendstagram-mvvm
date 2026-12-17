@@ -1,20 +1,15 @@
 package com.drodobyte.friendstagram.ui.dashboard
 
 import android.net.Uri
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.drodobyte.friendstagram.data.repository.InstagramRepository
 import com.drodobyte.friendstagram.domain.model.Instagram
 import com.drodobyte.friendstagram.domain.model.Instagram.User.Snapshot
 import com.drodobyte.friendstagram.domain.usecase.ImportUseCase
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase
 import com.drodobyte.friendstagram.domain.usecase.StatsUseCase.Stats
+import com.drodobyte.friendstagram.ui.common.AppViewModel
 import com.drodobyte.friendstagram.ui.common.dateLong
 import com.drodobyte.friendstagram.ui.common.epochDay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 
 data class DashboardUiState(
     val isLoading: Boolean = false,
@@ -30,60 +25,51 @@ data class DashboardUiState(
 }
 
 class DashboardViewModel(
-    private val addSnapshot: ImportUseCase,
+    private val importUseCase: ImportUseCase,
     private val stats: StatsUseCase,
     private val repository: InstagramRepository
-) : ViewModel() {
-    private val _uiState = MutableStateFlow(DashboardUiState())
-    val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
+) : AppViewModel<DashboardUiState>(DashboardUiState()) {
 
-    fun loadInstagram() {
-        viewModelScope.launch {
-            loading {
-                updateInstagramState()
-            }
+    fun loadInstagram() = launch {
+        loading {
+            refreshState()
         }
     }
 
-    fun import(rootDir: Uri) {
-        viewModelScope.launch {
-            loading {
-                addSnapshot(rootDir)
-                updateInstagramState()
-            }
+    fun import(rootDir: Uri) = launch {
+        loading {
+            importUseCase(rootDir)
+            refreshState()
         }
     }
 
-    fun delete(snapshot: Snapshot) {
-        viewModelScope.launch {
-            loading {
-                repository.delete(snapshot)
-                updateInstagramState()
-            }
+    fun delete(snapshot: Snapshot) = launch {
+        loading {
+            repository.delete(snapshot)
+            refreshState()
         }
     }
 
-    fun dateSelected(timestamp: Long) {
-        viewModelScope.launch {
-            val day = timestamp.epochDay
-            repository.get().snapshots.find { it.timestamp.epochDay == day }?.let {
-                _uiState.value = _uiState.value.copy(snapshotSelected = it)
-            }
+    fun dateSelected(timestamp: Long) = launch {
+        val day = timestamp.epochDay
+        repository.get().snapshots.find { it.timestamp.epochDay == day }?.let {
+            state { copy(snapshotSelected = it) }
         }
     }
 
-    private suspend fun updateInstagramState() {
+    private suspend fun refreshState() {
         val instagram = repository.get()
-        val stats = stats(instagram)
-        _uiState.value = _uiState.value.copy(
-            instagram = instagram,
-            stats = stats
-        )
+        state {
+            copy(
+                instagram = instagram,
+                stats = stats(instagram)
+            )
+        }
     }
 
     private suspend fun loading(what: suspend () -> Unit) {
-        _uiState.value = _uiState.value.copy(isLoading = true)
+        state { copy(isLoading = true) }
         what()
-        _uiState.value = _uiState.value.copy(isLoading = false)
+        state { copy(isLoading = false) }
     }
 }

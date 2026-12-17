@@ -16,7 +16,7 @@ class DI(private val context: Context) {
 
     val dashboardViewModel by lazy {
         DashboardViewModel(
-            addSnapshot = ImportUseCase(
+            importUseCase = ImportUseCase(
                 repo = repo,
                 visitor = ConnectionsVisitor(context),
                 parser = InstagramDataParser()
